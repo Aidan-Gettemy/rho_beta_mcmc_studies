@@ -40,7 +40,6 @@ def main():
     for axis in ax:
         axis.set_xlabel("iteration"); axis.grid(color=GRID, lw=0.6)
     ax[1].set_title("last 50 000 iterations", fontsize=8.5, color=INK)
-    ax[0].text(0.03, 0.04, f"thick: rolling mean over {W} iterations; thin: every iteration", transform=ax[0].transAxes, fontsize=7.5, color="#555555")
     ax[0].legend(frameon=False, fontsize=8, loc="upper right")
     fig.tight_layout(); fig.savefig(a.out, dpi=200)
     print("written", a.out)
