@@ -1,0 +1,47 @@
+{
+ "exp": "e6_glam_s80k_glam1_best",
+ "windows": [
+  {
+   "start": 40000,
+   "end": 80000,
+   "chains": 24,
+   "acceptance": {
+    "all": 0.28320729166666664,
+    "global_": 0.2871581045775912,
+    "local": 0.2750751841374213,
+    "per_chain_min": 0.275425,
+    "per_chain_max": 0.29115
+   },
+   "rho": {
+    "median": 0.8729110052373527,
+    "q16": 0.866895062700427,
+    "q84": 0.87970560457192,
+    "per_chain_median_median": 0.8729110052373527,
+    "per_chain_median_min": 0.8727599087668567,
+    "per_chain_median_max": 0.8740381411633786,
+    "samples": 96000
+   }
+  },
+  {
+   "start": 40000,
+   "end": 100000,
+   "chains": 24,
+   "acceptance": {
+    "all": 0.2821152777777778,
+    "global_": 0.28639693639693636,
+    "local": 0.2735262191048764,
+    "per_chain_min": 0.2764,
+    "per_chain_max": 0.29
+   },
+   "rho": {
+    "median": 0.8719369580395675,
+    "q16": 0.8661249125664197,
+    "q84": 0.8790614721121152,
+    "per_chain_median_median": 0.8719424640820558,
+    "per_chain_median_min": 0.8714768251632315,
+    "per_chain_median_max": 0.8725406580611363,
+    "samples": 144000
+   }
+  }
+ ]
+}
