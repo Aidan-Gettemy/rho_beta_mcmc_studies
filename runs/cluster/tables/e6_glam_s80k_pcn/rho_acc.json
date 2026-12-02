@@ -1,0 +1,47 @@
+{
+ "exp": "e6_glam_s80k_pcn",
+ "windows": [
+  {
+   "start": 40000,
+   "end": 80000,
+   "chains": 24,
+   "acceptance": {
+    "all": 0.31014895833333334,
+    "global_": 0.31014895833333334,
+    "local": null,
+    "per_chain_min": 0.30175,
+    "per_chain_max": 0.323125
+   },
+   "rho": {
+    "median": 0.8757646288452685,
+    "q16": 0.8568485308367517,
+    "q84": 0.8934368640226946,
+    "per_chain_median_median": 0.8768941210211194,
+    "per_chain_median_min": 0.8401957274480549,
+    "per_chain_median_max": 0.8939939007281124,
+    "samples": 96000
+   }
+  },
+  {
+   "start": 40000,
+   "end": 100000,
+   "chains": 24,
+   "acceptance": {
+    "all": 0.3080986111111111,
+    "global_": 0.3080986111111111,
+    "local": null,
+    "per_chain_min": 0.29733333333333334,
+    "per_chain_max": 0.3201
+   },
+   "rho": {
+    "median": 0.8794836564429058,
+    "q16": 0.8601044431424012,
+    "q84": 0.8975870974333174,
+    "per_chain_median_median": 0.8813767931743736,
+    "per_chain_median_min": 0.8501486931027782,
+    "per_chain_median_max": 0.9023633772412059,
+    "samples": 144000
+   }
+  }
+ ]
+}

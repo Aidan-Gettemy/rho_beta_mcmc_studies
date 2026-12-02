@@ -17,12 +17,14 @@ import os
 import numpy as np
 
 from brho import io
-from brho.glam.model import GlamModel
 from brho.glam.post import load_chain, n_iterations
 
 
+MU_RHO, S_RHO = 0.0, 0.75      # the prior of GlamModel (brho/glam/model.py): rho = exp(mu_rho + s_rho * w); not imported, to keep this script free of the solver stack
+
+
 def rho_of_w(w):
-    return np.exp(GlamModel.mu_rho + GlamModel.s_rho * np.asarray(w, float))
+    return np.exp(MU_RHO + S_RHO * np.asarray(w, float))
 
 
 def per_iteration(ch):
