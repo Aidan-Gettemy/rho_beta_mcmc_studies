@@ -10,8 +10,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-ARMS = [("1", "pCN", "s80k_pcn", "#2a78d6"), ("2", "one anchor", "s80k_glam1", "#eb6834"), ("2b", "one anchor + memory", "s80k_glam1_best", "#1baf7a"),
-        ("3", "many anchors", "s80k_glamN", "#eda100"), ("4", "one anchor + mask", "s80k_glam1_mask", "#e87ba4"),
+ARMS = [("1", "pCN", "s80k_pcn", "#2a78d6"), ("2", "GLAM current", "s80k_glam1", "#eb6834"), ("2b", "GLAM all", "s80k_glam1_best", "#1baf7a"),
+        ("3", "GLAM multi", "s80k_glamN", "#eda100"), ("4", "one anchor + mask", "s80k_glam1_mask", "#e87ba4"),
         ("5", "many anchors + mask", "s80k_glamN_mask", "#008300")]
 INK, GRID = "#333333", "#dddddd"
 W = 500                                                                      # rolling-mean window (iterations)
@@ -25,7 +25,7 @@ def main():
     a = ap.parse_args()
     plt.rcParams.update({"font.size": 9, "axes.edgecolor": GRID, "axes.labelcolor": INK, "xtick.color": INK, "ytick.color": INK,
                          "axes.spines.top": False, "axes.spines.right": False})
-    fig, ax = plt.subplots(1, 2, figsize=(8.2, 3.7), gridspec_kw=dict(width_ratios=[1.2, 1]))
+    fig, axis = plt.subplots(figsize=(5.2, 3.7))
     for k, (arm, nm, tag, col) in enumerate(ARMS):
         if k >= 4 and not a.masked:
             continue
@@ -33,15 +33,11 @@ def main():
         m, it = z["mean"].astype(float), np.arange(z["mean"].size)
         sm = np.convolve(m, np.ones(W) / W, mode="valid")                      # rolling mean over W iterations
         xs = it[W // 2: W // 2 + sm.size]
-        for j, (axis, lo) in enumerate(((ax[0], 0), (ax[1], 50000))):
-            axis.plot(it[it >= lo], m[it >= lo], color=col, lw=0.4, alpha=0.3)                       # every iteration
-            axis.plot(xs[xs >= lo], sm[xs >= lo], color=col, lw=1.5, label=f"{arm} {nm}" if j == 0 else None)
-    ax[0].set_yscale("log"); ax[0].set_ylabel("relative error of the concentration to the data\n(mean over the 24 chains)")
-    for axis in ax:
-        axis.set_xlabel("iteration"); axis.grid(color=GRID, lw=0.6)
-    ax[1].set_title("last 50 000 iterations", fontsize=8.5, color=INK)
-    ax[0].text(0.03, 0.04, f"thick: rolling mean over {W} iterations; thin: every iteration", transform=ax[0].transAxes, fontsize=7.5, color="#555555")
-    ax[0].legend(frameon=False, fontsize=8, loc="upper right")
+        axis.plot(it, m, color=col, lw=0.4, alpha=0.3)                                                # every iteration
+        axis.plot(xs, sm, color=col, lw=1.5, label=nm)
+    axis.set_yscale("log"); axis.set_ylabel("Relative error")
+    axis.set_xlabel("iteration"); axis.grid(color=GRID, lw=0.6)
+    axis.legend(frameon=False, fontsize=8, loc="upper right")
     fig.tight_layout(); fig.savefig(a.out, dpi=200)
     print("written", a.out)
 
