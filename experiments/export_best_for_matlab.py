@@ -54,7 +54,12 @@ def main():
     ap.add_argument("--ref-y", required=True, help="zero-mean reference field Yref_...dat used by the MATLAB figure")
     ap.add_argument("--expnom", default=None, help="suffix of the file names (default _<exp-tag>)")
     ap.add_argument("--out-dir", default=None)
+    ap.add_argument("--root", default=None, help="folder with results/ (default runs/cluster of the repo, as in the other post-processing scripts)")
     args = ap.parse_args()
+    if args.root:
+        os.environ["BRHO_ROOT"] = args.root
+    elif "BRHO_ROOT" not in os.environ and os.path.isdir(os.path.join(io.REPO, "runs", "cluster", "results")):
+        os.environ["BRHO_ROOT"] = os.path.join(io.REPO, "runs", "cluster")
     exp = io.EXP_GLAM + f"_{args.exp_tag}"
     pdir = os.path.join(io.results_dir(exp), "post")
     odir = args.out_dir or os.path.join(pdir, "export_matlab")
