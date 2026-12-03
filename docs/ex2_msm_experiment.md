@@ -104,3 +104,15 @@ Prior test (likelihood off, 5,000 sweeps × 4 chains, step 0.9): every arm's sam
 The warm-up reached its target in every arm (last 30%: 26% for ga, 50–51% otherwise); β: ga 0.017, g1 0.22,
 m2_1 0.24, m4_1 0.25, m2_s 0.022, m4_s 0.060. One iteration costs about 0.36 ms (≈ 75 s per 200k-iteration chain).
 No arm is near MPSRF 1.2 at 40k with 4 chains. The pipeline (extension from 20k to 40k, post, compare) ran end to end.
+
+## Running (Juno login node, from the repo root, on branch `ex2-msm-study` or after it is merged)
+
+    bash cluster/submit_ex2.sh          # pre-run checks -> 8 arms (after the checks pass) -> comparison (after all arms)
+    DRY=1 bash cluster/submit_ex2.sh    # print the sbatch commands only
+
+Returning the results (raw chains stay on Juno):
+
+    git checkout -b results-ex2-msm
+    bash cluster/return_ex2.sh --dry-run    # list what would be staged
+    bash cluster/return_ex2.sh              # stage prerun/, compare/, each arm's json files and post/
+    git commit -m "results: ex2 MSM study, 200k" && git push -u origin results-ex2-msm
