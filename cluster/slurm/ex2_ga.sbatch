@@ -41,6 +41,7 @@ N_ITER=200000
 # pressures, relative-error likelihood; banded Cholesky forward solver.
 python experiments/run_ex2_chains.py --arm ga --chains 64 --workers 64 --n-warm 20000 --n-iter "$N_ITER" \
     --seg-len 20000 --save-every 50 --seed0 7 --eps 0.001 --data-seed 2029 --s-min 1e-4 --out "$OUT"
-# Post-processing: tail = second half of the run (placeholder for the burn-in, decided later); posterior fields from
-# every 500th iteration of the tail of all chains; MPSRF from iteration 0 with log-spaced curve points.
-python experiments/run_ex2_post.py --dir "$OUT" --field-stride 500 --trace-chains 8 --seed 11
+# Post-processing: burn-in 10,000 iterations (relative-error posterior, posterior fields, samples use iterations
+# >= 10,000); posterior fields from every 500th iteration after burn-in, all chains; MPSRF from iteration 0 (group
+# convention, burn-in not applied) with log-spaced curve points.
+python experiments/run_ex2_post.py --dir "$OUT" --tail-start 10000 --field-stride 500 --trace-chains 8 --seed 11

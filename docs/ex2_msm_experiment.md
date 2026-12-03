@@ -52,8 +52,8 @@ per-group β would be a different algorithm).
    `--n-iter` skips the warm-up and continues each chain; the result equals a straight run
    (`test_chain_extension_is_bit_identical`). The run's defining settings are checked against `manifest.json`.
    In the sbatch scripts: copy the arm's script, raise `N_ITER`, submit.
-5. Burn-in: decided after the runs; the post-processing uses the second half of the run as the tail until then
-   (`--tail-start`).
+5. Burn-in: **10,000 iterations** (agreed 2026-12-03) for the relative-error posterior, the posterior fields and the
+   samples (`--tail-start 10000`). The MPSRF is computed from iteration 0 regardless (group convention).
 
 Cost unit for comparisons: forward solves (= iterations).
 
@@ -61,11 +61,11 @@ Cost unit for comparisons: forward solves (= iterations).
 
 | output | file |
 |---|---|
-| posterior of the relative error ‖d − Op‖/‖d‖ from the tail (histogram, quantiles) and its traces | `relerr.png`, `post_summary.json` |
+| posterior of the relative error ‖d − Op‖/‖d‖ after burn-in (histogram, quantiles) and its traces | `relerr.png`, `post_summary.json` |
 | acceptance rate: 500-iteration blocks, per chain, per scan group | `acceptance.png` |
-| posterior samples of log κ from the tail of three chains, next to the truth | `samples.png` |
+| posterior samples of log κ after burn-in from three chains, next to the truth | `samples.png` |
 | θ₁, θ₂ traces (8 chains, truth dashed) | `traces.png` |
-| strided posterior pointwise mean and sd of log κ and pressure (every 500th tail iteration, all chains), with the truth | `fields.png`, `fields.npz` |
+| strided posterior pointwise mean and sd of log κ and pressure (every 500th iteration after burn-in, all chains), with the truth | `fields.png`, `fields.npz` |
 | MPSRF and max PSRF curves: native state (θ or c), and range coordinates V₊ᵀθ for MSM arms | `mpsrf_*.png`, `curves.npz` |
 | all arms: MPSRF against forward solves, relative-error densities, field panels, summary table | `compare/` |
 

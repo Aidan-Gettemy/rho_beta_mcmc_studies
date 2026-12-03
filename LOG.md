@@ -1259,3 +1259,4 @@ Finish stages 1 to 8, write the first paper, then run Stage 9 (paper replication
 - New: `Permeameter(solver="banded")` (banded Cholesky): 0.31 ms against 1.26 ms (splu) at 32 x 32, same pressures to 1e-14; default unchanged.
 - Pre-run checks (`runs/ex2_msm_2026-12/prerun/`): Nystrom KLE energy 97.80% at r = 64 (NQ = 48; NQ = 16 is under-resolved for L_y = 0.06). Rank of B B^T: 57 (2x2), 51 (4x4); 35% (2x2) and 45% (4x4) of the truth's norm lies outside the range of B. Prior test passes for all arms.
 - Pilot (4 chains, 20k + 40k, local): warm-up hits every target; checkpoint extension, post and compare work. Next: `bash cluster/submit_ex2.sh` on Juno.
+- Decision (same day): burn-in 10,000 iterations for the relative-error posterior, posterior fields and samples; MPSRF stays computed from iteration 0 (group convention). Banded solver confirmed for this study.

@@ -14,7 +14,8 @@ Post-processing of one arm of the Example-2 MSM study (experiments/run_ex2_chain
     fields.npz            the posterior field statistics
     post_summary.json     all numbers above, and how MPSRF/PSRF were computed
 
---tail-start (default: half of the run) is a placeholder for the burn-in, which is decided after the runs.
+--tail-start is the burn-in: the relative-error posterior, the posterior fields and the samples use iterations
+>= --tail-start (default 10,000, agreed 2026-12-03).  The MPSRF is NOT affected: it is computed from iteration 0.
 --n-iter restricts the analysis to the first n iterations (e.g. to compare at equal cost after an extension).
 
     python experiments/run_ex2_post.py --dir runs/ex2_msm_2026-12/m4_s
@@ -100,7 +101,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dir", required=True)
     ap.add_argument("--n-iter", type=int, default=None, help="use only the first n iterations")
-    ap.add_argument("--tail-start", type=int, default=None, help="first iteration of the tail (default: half the run)")
+    ap.add_argument("--tail-start", type=int, default=10000, help="burn-in: first iteration of the tail (MPSRF unaffected)")
     ap.add_argument("--field-stride", type=int, default=500, help="iterations between posterior field samples")
     ap.add_argument("--trace-chains", type=int, default=8)
     ap.add_argument("--seed", type=int, default=11)
@@ -115,7 +116,9 @@ def main(argv=None):
     data = X.Ex2Data(G, man["eps"], man["data_seed"])
     Z, n, se = load_all(a.dir, a.n_iter)
     m = Z["relerr"].shape[0]
-    tail = n // 2 if a.tail_start is None else a.tail_start
+    tail = a.tail_start
+    if not 0 <= tail < n:
+        raise SystemExit(f"--tail-start {tail} is outside the run (0..{n - 1})")
     if a.field_stride % se:
         raise SystemExit("--field-stride must be a multiple of save_every")
     fdir = os.path.join(a.dir, "post"); os.makedirs(fdir, exist_ok=True)
