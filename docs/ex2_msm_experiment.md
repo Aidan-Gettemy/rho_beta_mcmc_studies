@@ -1,6 +1,6 @@
 # Example-2 study: global pCN against projected multiscale sampling (MSM)
 
-Status: **design agreed with Aidan on 2026-12-03; code and pre-run checks done; first runs (200k iterations) not yet submitted.**
+Status: **design agreed with Aidan on 2026-12-03 (all-at-once MSM arms m2_a, m4_a added the same day); code and pre-run checks done; first runs (200k iterations) not yet submitted.**
 Code: `brho/msmex2.py`, `experiments/{run_ex2_chains,run_ex2_post,run_ex2_compare,ex2_prerun}.py`,
 `cluster/gen_ex2_sbatch.py` → `cluster/slurm/ex2_*.sbatch`, `cluster/submit_ex2.sh`; tests `tests/test_msmex2.py`.
 
@@ -40,6 +40,14 @@ per-group β would be a different algorithm).
 | m4_1 | local c, 4×4 (16 × 4) | one coefficient, same order | 64 | 50% |
 | m2_s | local c, 2×2 | the 16 coefficients of one subdomain | 4 | 50% |
 | m4_s | local c, 4×4 | the 4 coefficients of one subdomain | 16 | 50% |
+| m2_a | local c, 2×2 | all 64 coefficients | 1 | 25% |
+| m4_a | local c, 4×4 | all 64 coefficients | 1 | 25% |
+
+Fair comparisons (same target posterior): ga / g1 (global), m2_a / m2_1 / m2_s (2×2), m4_a / m4_1 / m4_s (4×4).
+Across these groups the targets differ (prior N(0, I) against N(0, BBᵀ) of rank 57 or 51), so MSM against global is
+read as a comparison of orderings (does one-at-a-time beat all-at-once in each parameterization?), with the
+parameterization's cost (variance deficit, bias against the ga reference) reported next to it. In both partitions
+c has 64 entries (B is 64 × 64); B maps 7 (2×2) or 13 (4×4) combinations of c to zero, which the likelihood never sees.
 
 ## Protocol
 

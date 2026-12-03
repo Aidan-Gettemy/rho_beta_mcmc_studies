@@ -57,6 +57,7 @@ def test_msm_bases():
 def test_scan_groups():
     G = _G()
     assert X.Arm("ga", G).ng == 1 and X.Arm("g1", G).ng == 64
+    assert X.Arm("m2_a", G).ng == 1 and len(X.Arm("m4_a", G).groups[0]) == 64
     a = X.Arm("m4_s", G)
     assert a.ng == 16 and all(len(g) == 4 for g in a.groups)
     assert [int(g[0]) for g in X.Arm("m2_1", G).groups] == list(range(64))   # subdomain-major, eigen order inside

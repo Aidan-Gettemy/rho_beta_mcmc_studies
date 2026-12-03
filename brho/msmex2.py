@@ -29,6 +29,8 @@ arm (shared by all groups of the scan):
     m4_1  4 x 4 MSM, one local coefficient      target AR 50%
     m2_s  2 x 2 MSM, one subdomain (16 coeffs)  target AR 50%   (subdomains in order)
     m4_s  4 x 4 MSM, one subdomain (4 coeffs)   target AR 50%
+    m2_a  2 x 2 MSM, all 64 local coefficients  target AR 25%   (same target as m2_1 / m2_s: isolates the scan)
+    m4_a  4 x 4 MSM, all 64 local coefficients  target AR 25%   (same target as m4_1 / m4_s)
 
 Protocol.  warmup(): chains from prior draws (seed stream [seed0, chain, 0]) adapt beta with StepAdapter toward the
 target; the arm's beta is the median over chains of each chain's geometric-mean step over the last 30% of the warm-up.
@@ -54,6 +56,8 @@ RANK_TAU = 1e-10
 ARMS = {
     "ga":   dict(field="global", blocks=1, scan="all",       target=0.25, s0=0.1, label="global pCN, all 64 at once"),
     "g1":   dict(field="global", blocks=1, scan="coord",     target=0.50, s0=0.5, label="global pCN, one theta at a time"),
+    "m2_a": dict(field="proj",   blocks=2, scan="all",       target=0.25, s0=0.1, label="MSM 2x2, all 64 at once"),
+    "m4_a": dict(field="proj",   blocks=4, scan="all",       target=0.25, s0=0.1, label="MSM 4x4, all 64 at once"),
     "m2_1": dict(field="proj",   blocks=2, scan="coord",     target=0.50, s0=0.5, label="MSM 2x2, one coefficient at a time"),
     "m4_1": dict(field="proj",   blocks=4, scan="coord",     target=0.50, s0=0.5, label="MSM 4x4, one coefficient at a time"),
     "m2_s": dict(field="proj",   blocks=2, scan="subdomain", target=0.50, s0=0.3, label="MSM 2x2, one subdomain at a time"),
@@ -168,7 +172,9 @@ class Arm:
             b = self.spec["blocks"]
             self.basis = basis if basis is not None else MsmBasis(G, b, LOCAL_DIM[b])
             self.d = self.basis.p
-            if self.spec["scan"] == "coord":            # subdomain-major, eigenvalue order inside a subdomain
+            if self.spec["scan"] == "all":
+                self.groups = [np.arange(self.d)]
+            elif self.spec["scan"] == "coord":          # subdomain-major, eigenvalue order inside a subdomain
                 self.groups = [np.array([j]) for j in range(self.d)]
             elif self.spec["scan"] == "subdomain":
                 self.groups = [np.flatnonzero(self.basis.coef_sub == i) for i in range(self.basis.n_sub)]
