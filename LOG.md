@@ -1261,3 +1261,9 @@ Finish stages 1 to 8, write the first paper, then run Stage 9 (paper replication
 - Pilot (4 chains, 20k + 40k, local): warm-up hits every target; checkpoint extension, post and compare work. Next: `bash cluster/submit_ex2.sh` on Juno.
 - Decision (same day): burn-in 10,000 iterations for the relative-error posterior, posterior fields and samples; MPSRF stays computed from iteration 0 (group convention). Banded solver confirmed for this study.
 - Added arms m2_a and m4_a (MSM, all 64 local coefficients at once, 25% target) so every MSM scan has an all-at-once partner on the same target. Pilot (4 chains, 40k; not converged, indicative only): MPSRF on the range coordinates at 40k is ga 18.2 vs m2_a 11.4 and m4_a 8.5, i.e. the MSM target is easier even with the same all-at-once update.
+
+## 2026-12-03 - Example-2 MSM study: 200k results (64 chains per arm; results in PR #293)
+- No arm reaches MPSRF < 1.2 by 200k. MPSRF at 200k (range coordinates for MSM): ga 1.34, g1 5.69; m2_a 1.27, m2_s 1.37, m2_1 5.24; m4_a 1.20, m4_s 1.33, m4_1 2.72. Same ordering in every parameterization: all at once <~ one subdomain << one coefficient.
+- AR on target in every arm (25.6-25.7% / 50.3-51.1%); with one shared beta, one-at-a-time per-coordinate AR spreads 6-92% (g1), 7-86% (m2_1), 12-80% (m4_1).
+- Posterior: log-kappa sd (mean pointwise) ga 0.61, 2x2 MSM 0.54, 4x4 MSM 0.46-0.49 (narrower projected prior); tail relative error median ga 0.0067, MSM 0.0072. The ~0.007 misfit is what the relative-error likelihood implies (variance eps^2 ||d||^2 for the whole residual, ~sqrt(512) wider per datum than the added noise), not a fitting failure.
+- Next: `cluster/submit_ex2_extend.sh` (branch `ex2-extend`) to extend all arms, e.g. to 1M.
