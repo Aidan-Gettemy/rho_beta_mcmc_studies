@@ -1,0 +1,60 @@
+{
+ "runs": [
+  {
+   "n_iter": 200000,
+   "it_start": 0,
+   "wall_sec": 152.43111729621887,
+   "sec_per_chain": 147.4335737861693,
+   "workers": 64,
+   "argv": [
+    "--arm",
+    "m2_1",
+    "--chains",
+    "64",
+    "--workers",
+    "64",
+    "--n-warm",
+    "20000",
+    "--n-iter",
+    "200000",
+    "--seg-len",
+    "20000",
+    "--save-every",
+    "50",
+    "--seed0",
+    "7",
+    "--eps",
+    "0.001",
+    "--data-seed",
+    "2029",
+    "--s-min",
+    "1e-4",
+    "--out",
+    "runs/ex2_msm_2026-12/m2_1"
+   ]
+  }
+ ],
+ "arm": "m2_1",
+ "label": "MSM 2x2, one coefficient at a time",
+ "beta": 0.2509349427424448,
+ "n_iter": 200000,
+ "data": {
+  "n": 32,
+  "ell": [
+   0.2,
+   0.06
+  ],
+  "r": 64,
+  "nq": 48,
+  "kle_energy": 0.9779794701467514,
+  "n_obs": 512,
+  "eps": 0.001,
+  "seed": 2029,
+  "sigma_p": 0.0006326960880453172,
+  "likelihood_weight": 4879.024171989449,
+  "data_norm": 14.316389816110638,
+  "relerr_at_truth": 0.0009998558082795386,
+  "phi_at_truth": 0.4998558186751647
+ },
+ "rank": 57
+}
