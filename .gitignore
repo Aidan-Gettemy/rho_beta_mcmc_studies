@@ -27,3 +27,6 @@ external/fields/
 # MSM local-KLE study: raw chains stay on the cluster (summary.json, post/ and post/fields.npz are committed)
 runs/msm_local_kle_*/**/chains.npz
 runs/paper_msm_2026-11/*/chains.npz
+# Example-2 MSM study: raw chains and warm-up traces stay on the cluster (manifest, beta.json, summary.json, post/ are committed)
+runs/ex2_msm_*/*/chains/
+runs/ex2_msm_*/*/warmup.npz
