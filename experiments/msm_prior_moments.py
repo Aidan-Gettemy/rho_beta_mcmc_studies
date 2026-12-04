@@ -99,8 +99,6 @@ def main():
 
     fig, ax = plt.subplots(3, 3, figsize=(15, 14.2), constrained_layout=True)
     fig.get_layout_engine().set(w_pad=0.02, h_pad=0.02, wspace=0.02, hspace=0.02)
-    fig.suptitle(f"Prior moments, {args.n_samples:,} samples: global KLE (r = {S.r}) vs "
-                 f"MSM {S.blocks}$\\times${S.blocks}, {ms.r_k[0]} local modes, projected", fontsize=13)
 
     def field_row(i, name, fg, fm, lo, hi, dlim):
         a, b, c = ax[i]
