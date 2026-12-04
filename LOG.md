@@ -1267,3 +1267,7 @@ Finish stages 1 to 8, write the first paper, then run Stage 9 (paper replication
 - AR on target in every arm (25.6-25.7% / 50.3-51.1%); with one shared beta, one-at-a-time per-coordinate AR spreads 6-92% (g1), 7-86% (m2_1), 12-80% (m4_1).
 - Posterior: log-kappa sd (mean pointwise) ga 0.61, 2x2 MSM 0.54, 4x4 MSM 0.46-0.49 (narrower projected prior); tail relative error median ga 0.0067, MSM 0.0072. The ~0.007 misfit is what the relative-error likelihood implies (variance eps^2 ||d||^2 for the whole residual, ~sqrt(512) wider per datum than the added noise), not a fitting failure.
 - Next: `cluster/submit_ex2_extend.sh` (branch `ex2-extend`) to extend all arms, e.g. to 1M.
+
+## 2026-12-04 - Example-2 MSM study: extend the one-at-a-time arms
+- 1M results (64 chains): MPSRF stays below 1.2 from ga 319k, m2_a 254k, m4_a 202k, m2_s 424k, m4_s 301k solves; g1 (2.07), m2_1 (2.39), m4_1 (1.42) not converged at 1M.
+- `cluster/submit_ex2_extend.sh` takes an optional arm list and scales the time limit (60 min + 20 min per million) and the posterior-field stride (500 per million) with N_ITER. Planned: `bash cluster/submit_ex2_extend.sh 5000000 g1 m2_1 m4_1`.
