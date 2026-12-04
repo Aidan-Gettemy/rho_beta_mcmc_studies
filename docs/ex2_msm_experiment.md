@@ -113,6 +113,7 @@ No arm is near MPSRF 1.2 at 40k with 4 chains. The pipeline (extension from 20k 
 Extending every arm (chains continue from their checkpoints; warm-up not repeated), e.g. to 1M iterations:
 
     bash cluster/submit_ex2_extend.sh 1000000   # writes cluster/slurm/ex2_<arm>_n1000000.sbatch from the current scripts, submits them, then the comparison
+    bash cluster/submit_ex2_extend.sh 5000000 g1 m2_1 m4_1   # only the named arms (time limit and field stride scale with N_ITER)
 
 Returning the results (raw chains stay on the cluster):
 
