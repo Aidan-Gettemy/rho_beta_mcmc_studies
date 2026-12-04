@@ -2,7 +2,7 @@
  "arm": "m4_a",
  "label": "MSM 4x4, all 64 at once",
  "chains": 64,
- "n_iter": 200000,
+ "n_iter": 1000000,
  "save_every": 50,
  "tail_start": 10000,
  "beta": 0.020079120166861673,
@@ -27,54 +27,54 @@
  },
  "rank_BBt": 51,
  "acceptance": {
-  "mean": 0.256977578125,
-  "chain_min": 0.24742,
-  "chain_max": 0.263105,
-  "block_sd": 0.02764812036575943,
-  "group_min": 0.256977578125,
-  "group_max": 0.256977578125,
+  "mean": 0.255823671875,
+  "chain_min": 0.252045,
+  "chain_max": 0.259819,
+  "block_sd": 0.024768982662643494,
+  "group_min": 0.255823671875,
+  "group_max": 0.255823671875,
   "per_group": [
-   0.256977578125
+   0.255823671875
   ]
  },
  "relerr_tail": {
-  "mean": 0.0072551664892280794,
-  "sd": 0.0005836100078333977,
-  "q05": 0.006326537998393178,
-  "q25": 0.006851032259874046,
-  "median": 0.007237762678414583,
-  "q75": 0.007640415802598,
-  "q95": 0.008242044597864151,
-  "chain_median_min": 0.0070670368149876595,
-  "chain_median_max": 0.007492661941796541,
+  "mean": 0.0072179145019913675,
+  "sd": 0.0005820323027285048,
+  "q05": 0.006290193647146225,
+  "q25": 0.006816003937274218,
+  "median": 0.0072008720599114895,
+  "q75": 0.007601381279528141,
+  "q95": 0.008204017765820026,
+  "chain_median_min": 0.007083535194396973,
+  "chain_median_max": 0.007292970083653927,
   "relerr_at_truth": 0.0009998558082795386,
   "eps": 0.001
  },
  "mpsrf": {
   "native": {
    "dim": 64,
-   "n_samples": 4000,
-   "mpsrf_final": 1.269637491497093,
-   "psrf_max_final": 1.1374516034701432,
-   "first_below_iteration": null,
-   "stays_below_from_iteration": null
+   "n_samples": 20000,
+   "mpsrf_final": 1.0526544179085404,
+   "psrf_max_final": 1.0244335934042894,
+   "first_below_iteration": 279624.0,
+   "stays_below_from_iteration": 284300.0
   },
   "range": {
    "dim": 51,
-   "n_samples": 4000,
-   "mpsrf_final": 1.2027931639723242,
-   "psrf_max_final": 1.1107850506845027,
-   "first_below_iteration": null,
-   "stays_below_from_iteration": null
+   "n_samples": 20000,
+   "mpsrf_final": 1.0369287932729165,
+   "psrf_max_final": 1.0228603429007481,
+   "first_below_iteration": 201255.0,
+   "stays_below_from_iteration": 201750.0
   }
  },
  "mpsrf_method": "MPSRF/PSRF in the group's MATLAB convention (brho/mpsrf.py, computeMPSRFcurve). Samples: the chain state saved every 50 iterations (before that iteration's proposal), from iteration 0 of the production run (after the warm-up; no burn-in removed). The window starts at the first saved sample and GROWS to the end; it uses every 2nd saved sample; curve points are log-spaced (150 points, brho.mpsrf.log_ks) and none is ignored. For each window, with m chains and n samples per chain: W = mean within-chain covariance (divisor n-1), B/n = covariance of the chain means (divisor m-1), MPSRF = sqrt((n-1)/n + (m+1)/m lambda_max(W^-1 B/n)); PSRF_i = sqrt(V_ii/W_ii), V = (n-1)/n W + (m+1)/m B/n, reported PSRF = max_i PSRF_i. Not split-chain. x axis = iteration of the last sample in the window = forward solves per chain. Reported: final value, first iteration below 1.2 (linear interpolation) and the iteration from which the curve stays below 1.2 (first point after the last one at or above it). Coordinates: 'native' = the sampler's state (global theta, 64, for ga/g1; local coefficients c, 64, for the MSM arms); 'range' = V_+^T theta, theta = B c, for the MSM arms (rank of B B^T: 57 for 2x2, 51 for 4x4), because theta itself lives in that subspace and its W is singular.",
  "fields": {
-  "n_samples": 24320,
+  "n_samples": 126720,
   "stride": 500,
-  "logk_mean_rmse_vs_truth": 0.5961794119943363,
-  "logk_sd_mean": 0.46937127447429516,
-  "p_sd_mean": 0.0035403593272220002,
-  "p_mean_rmse_vs_truth": 0.0027243769600525445
+  "logk_mean_rmse_vs_truth": 0.5916902127191855,
+  "logk_sd_mean": 0.4675294090254764,
+  "p_sd_mean": 0.0035297700145520607,
+  "p_mean_rmse_vs_truth": 0.002700181887940612
  }
 }

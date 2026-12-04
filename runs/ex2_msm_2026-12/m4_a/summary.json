@@ -32,12 +32,45 @@
     "--out",
     "runs/ex2_msm_2026-12/m4_a"
    ]
+  },
+  {
+   "n_iter": 1000000,
+   "it_start": 200000,
+   "wall_sec": 1329.011756658554,
+   "sec_per_chain": 1262.4352238923311,
+   "workers": 64,
+   "argv": [
+    "--arm",
+    "m4_a",
+    "--chains",
+    "64",
+    "--workers",
+    "64",
+    "--n-warm",
+    "20000",
+    "--n-iter",
+    "1000000",
+    "--seg-len",
+    "20000",
+    "--save-every",
+    "50",
+    "--seed0",
+    "7",
+    "--eps",
+    "0.001",
+    "--data-seed",
+    "2029",
+    "--s-min",
+    "1e-4",
+    "--out",
+    "runs/ex2_msm_2026-12/m4_a"
+   ]
   }
  ],
  "arm": "m4_a",
  "label": "MSM 4x4, all 64 at once",
  "beta": 0.020079120166861673,
- "n_iter": 200000,
+ "n_iter": 1000000,
  "data": {
   "n": 32,
   "ell": [

@@ -32,12 +32,45 @@
     "--out",
     "runs/ex2_msm_2026-12/m2_1"
    ]
+  },
+  {
+   "n_iter": 1000000,
+   "it_start": 200000,
+   "wall_sec": 615.5373437404633,
+   "sec_per_chain": 591.0822506323457,
+   "workers": 64,
+   "argv": [
+    "--arm",
+    "m2_1",
+    "--chains",
+    "64",
+    "--workers",
+    "64",
+    "--n-warm",
+    "20000",
+    "--n-iter",
+    "1000000",
+    "--seg-len",
+    "20000",
+    "--save-every",
+    "50",
+    "--seed0",
+    "7",
+    "--eps",
+    "0.001",
+    "--data-seed",
+    "2029",
+    "--s-min",
+    "1e-4",
+    "--out",
+    "runs/ex2_msm_2026-12/m2_1"
+   ]
   }
  ],
  "arm": "m2_1",
  "label": "MSM 2x2, one coefficient at a time",
  "beta": 0.2509349427424448,
- "n_iter": 200000,
+ "n_iter": 1000000,
  "data": {
   "n": 32,
   "ell": [
