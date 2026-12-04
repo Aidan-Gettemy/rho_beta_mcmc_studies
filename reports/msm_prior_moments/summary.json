@@ -1,0 +1,21 @@
+{
+  "n_samples": 10000,
+  "seed": 2026,
+  "n": 32,
+  "ell": 0.1,
+  "r": 64,
+  "p": 64,
+  "kle_energy": 0.9665285950952027,
+  "rank_B": 58,
+  "mean_var_global": 0.9666445034341993,
+  "mean_var_msm": 0.7572114042646731,
+  "mean_var_ratio": 0.7833401023587546,
+  "min_var_msm": 0.29951597233433835,
+  "max_var_msm": 1.173955885535839,
+  "exact_mean_var_ratio": 0.7825201231659102,
+  "max_abs_cov_error_global": 0.037940209968041705,
+  "max_abs_cov_error_msm": 0.045296842717953645,
+  "max_abs_mean_global": 0.02466078678242041,
+  "max_abs_mean_msm": 0.023274515252949844,
+  "Sigma_11": 0.49153777713786884
+}
