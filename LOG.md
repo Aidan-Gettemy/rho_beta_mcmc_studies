@@ -1300,3 +1300,17 @@ Finish stages 1 to 8, write the first paper, then run Stage 9 (paper replication
 - MSM vs global with the same update: all-at-once 1.3x (2x2) and 1.6x (4x4) fewer solves; one-at-a-time 4x4 1.8x fewer, 2x2 slower than global. MSM posteriors are narrower (log-kappa sd 11% / 23% below the global reference, low-variance bands at subdomain interfaces) and fit slightly worse (relative error 0.0071-0.0072 vs 0.0067).
 - The converged g1 confirms the ga reference (sd 0.62 vs 0.61, same misfit distribution and posterior mean); the three arms within each MSM partition agree with each other.
 - Paper comparison: one-at-a-time ordering (global worst, 4x4 best) reproduced at 170k; not directly comparable (their 4-chain MPSRF tests at most 3 directions, wider likelihood, two-stage, interface averaging). Write-up: `docs/ex2_msm_experiment.md`, section "Results".
+
+## 2026-12-04 Pressure-only overlap i-16-DD-H collected (ell 0.1, 4 x 4, truth 2026; 110 of 110 rows; above sup-MPSRF 1.2: l-16-DD-H4, l-64-DD+)
+| cell | err | sd | err/sd | cover90 | sup-MPSRF | its to MPSRF<1.2 | err ratio | sd ratio |
+|---|---|---|---|---|---|---|---|---|
+| c global, pressure only | 0.412 | 0.520 | 0.79 | 0.99 | 1.02 | 139,867 | 1 | 1 |
+| i-16-DD (no overlap) | 0.716 | 0.722 | 0.99 | 0.91 | 1.00 | 227 | 1.74 | 1.39 |
+| i-16-DD-H (overlap, halo 4, Dirichlet) | 0.636 | 0.634 | 1.00 | 0.90 | 1.00 | 4,485 | 1.54 | 1.22 |
+| d global, pressure + flux | 0.225 | 0.246 | 0.91 | 0.93 | 1.01 | 21,993 | 1 | 1 |
+| j-16-DD (no overlap, Robin + Gibbs) | 0.422 | 0.370 | 1.14 | 0.84 | 1.00 | 375 | 1.87 | 1.50 |
+| j-16-DD-H (overlap, Robin + Gibbs) | 0.305 | 0.286 | 1.07 | 0.86 | 1.00 | 3,711 | 1.35 | 1.16 |
+- The pressure-only overlap converged (all 64 chains, sup-MPSRF 1.001, stays below 1.2 from 4,640). Overlap closes 26% of the pressure-only error gap to global (1.74 to 1.54) and 44% of the sd gap (1.39 to 1.22); with flux it closes 60% and 68% (1.87 to 1.35, 1.50 to 1.16). One truth, one run each.
+- Cost: iterations to MPSRF < 1.2 rise 19.8 x without flux (227 to 4,485) and 9.9 x with flux (375 to 3,711); seconds per chain 1.19 x (39.1 to 46.5) without flux, 1.39 x (46.3 to 64.2) with flux. Against global: 31 x fewer iterations (pressure only), 5.9 x fewer (flux).
+- Coverage does not improve without flux (0.91 to 0.90; with flux 0.84 to 0.86); err/sd stays near 1 in both pressure-only DD runs (0.99, 1.00): overlap narrows the error and the width together.
+- IACT of i-16-DD-H (`post/iact.json`, per block, 11 to 17 coefficients, 14,000 saved states, spacing 40): tau 110 to 912 iterations (block 7 slowest; blocks 0, 4, 7 above 800, blocks 12 to 14 below 180), largest 912, smallest ESS 39,296 of about 35.8 M iterations; every block has window reached, resolved (tau well above 80) and N D / tau above 600; held-out tau within 8% of the largest eigenvalue. ESS per CPU-second (smallest block) 0.82. The other cells have no IACT yet (needs the chains on the cluster).
