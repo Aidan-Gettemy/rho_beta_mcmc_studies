@@ -32,12 +32,45 @@
     "--out",
     "runs/ex2_msm_2026-12/g1"
    ]
+  },
+  {
+   "n_iter": 1000000,
+   "it_start": 200000,
+   "wall_sec": 608.2364146709442,
+   "sec_per_chain": 585.7209730967879,
+   "workers": 64,
+   "argv": [
+    "--arm",
+    "g1",
+    "--chains",
+    "64",
+    "--workers",
+    "64",
+    "--n-warm",
+    "20000",
+    "--n-iter",
+    "1000000",
+    "--seg-len",
+    "20000",
+    "--save-every",
+    "50",
+    "--seed0",
+    "7",
+    "--eps",
+    "0.001",
+    "--data-seed",
+    "2029",
+    "--s-min",
+    "1e-4",
+    "--out",
+    "runs/ex2_msm_2026-12/g1"
+   ]
   }
  ],
  "arm": "g1",
  "label": "global pCN, one theta at a time",
  "beta": 0.24763855647789446,
- "n_iter": 200000,
+ "n_iter": 1000000,
  "data": {
   "n": 32,
   "ell": [
