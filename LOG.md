@@ -1288,3 +1288,9 @@ Finish stages 1 to 8, write the first paper, then run Stage 9 (paper replication
 ## 2026-12-04 - Example-2 MSM study: extend the one-at-a-time arms
 - 1M results (64 chains): MPSRF stays below 1.2 from ga 319k, m2_a 254k, m4_a 202k, m2_s 424k, m4_s 301k solves; g1 (2.07), m2_1 (2.39), m4_1 (1.42) not converged at 1M.
 - `cluster/submit_ex2_extend.sh` takes an optional arm list and scales the time limit (60 min + 20 min per million) and the posterior-field stride (500 per million) with N_ITER. Planned: `bash cluster/submit_ex2_extend.sh 5000000 g1 m2_1 m4_1`.
+
+## 2026-12-04 - Example-2 MSM study: final results (5M one-at-a-time arms; PR #298)
+- Forward solves per chain until MPSRF stays below 1.2 (64 chains): global ga 319k, g1 4.36M; MSM 2x2 m2_a 254k, m2_s 424k, m2_1 not by 5M (1.30); MSM 4x4 m4_a 202k, m4_s 301k, m4_1 2.37M. Ranking in every parameterization: all at once < one subdomain << one coefficient (12-20+ times the solves).
+- MSM vs global with the same update: all-at-once 1.3x (2x2) and 1.6x (4x4) fewer solves; one-at-a-time 4x4 1.8x fewer, 2x2 slower than global. MSM posteriors are narrower (log-kappa sd 11% / 23% below the global reference, low-variance bands at subdomain interfaces) and fit slightly worse (relative error 0.0071-0.0072 vs 0.0067).
+- The converged g1 confirms the ga reference (sd 0.62 vs 0.61, same misfit distribution and posterior mean); the three arms within each MSM partition agree with each other.
+- Paper comparison: one-at-a-time ordering (global worst, 4x4 best) reproduced at 170k; not directly comparable (their 4-chain MPSRF tests at most 3 directions, wider likelihood, two-stage, interface averaging). Write-up: `docs/ex2_msm_experiment.md`, section "Results".
