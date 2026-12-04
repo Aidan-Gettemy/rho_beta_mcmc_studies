@@ -10,7 +10,7 @@ averages ~0.25; the pressure-only cells reuse the same eps), the cell list of th
 Sheet labels: a..f global pCN (a,b ell 0.2; c,d ell 0.1; e,f ell 0.05; odd = pressure, even = pressure + flux);
 g,h / i,j / k,l = global pCN in the MSM basis (same ell / data order), suffix -4, -16, -64 = number of primal blocks
 (2x2, 4x4, 8x8); +"-DD" = domain decomposition on the primal blocks, +"-DD+" = DD on the dual blocks plus the pooled estimate.
-The 8x8 cells at ell 0.2 are dropped (a block would have 2 cells).  The single overlap test is j-16-DD-H (primal, ell 0.1, 4x4, flux)."""
+The 8x8 cells at ell 0.2 are dropped (a block would have 2 cells).  The overlap tests: j-16-DD-H (primal, ell 0.1, 4x4, flux; Robin + Gibbs), its ell 0.05 extension l-16-DD-H, and i-16-DD-H (the same overlap, pressure only, Dirichlet spline interface)."""
 import argparse
 import math
 
@@ -57,6 +57,8 @@ def cells():
                 for m in ("msm", "dd", "ddplus"):
                     out.append(dict(ell=ell, flux=flux, method=m, nb=nb, label=label(ell, flux, m, nb)))
     out.append(dict(ell=0.1, flux=True, method="ddH", nb=4, label=label(0.1, True, "ddH", 4)))
+    # added 2026-12-04: the same overlap without flux (pressure only, Dirichlet spline interface), at the pressure-only eps of the references
+    out.append(dict(ell=0.1, flux=False, method="ddH", nb=4, label=label(0.1, False, "ddH", 4)))
     # extension of stage 8 (decided 2026-11-18): the overlap test at ell 0.05, 4 x 4, with the halo reaching the dual lines (8 cells = 2.5 ell)
     # and with a halo of the same width in correlation lengths as at ell 0.1 (4 cells = 1.25 ell)
     out.append(dict(ell=0.05, flux=True, method="ddH", nb=4, label=label(0.05, True, "ddH", 4)))
