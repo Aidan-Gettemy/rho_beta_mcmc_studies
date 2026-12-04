@@ -1,6 +1,6 @@
 # Example-2 study: global pCN against projected multiscale sampling (MSM)
 
-Status: **design agreed with Aidan on 2026-12-03 (all-at-once MSM arms m2_a, m4_a added the same day); code and pre-run checks done; first runs (200k iterations) not yet submitted.**
+Status: **complete (2026-12-04).** Design agreed 2026-12-03; 64 chains per arm; runs to 200k, then 1M (all arms), then 5M (one-at-a-time arms) on Ganymede2. Results: section "Results" below; files in `runs/ex2_msm_2026-12/` (PRs #293, #295, #298). Only m2_1 has not converged (MPSRF 1.30 at 5M).
 Code: `brho/msmex2.py`, `experiments/{run_ex2_chains,run_ex2_post,run_ex2_compare,ex2_prerun}.py`,
 `cluster/gen_ex2_sbatch.py` → `cluster/slurm/ex2_*.sbatch`, `cluster/submit_ex2.sh`; tests `tests/test_msmex2.py`.
 
@@ -99,13 +99,92 @@ centre on θ*, and their misfit may not reach the noise level. Kept by decision 
 Prior test (likelihood off, 5,000 sweeps × 4 chains, step 0.9): every arm's sample covariance of θ matches its target
 (I or BBᵀ) to a Frobenius error of 0.054–0.069, against 0.046–0.058 for the same number of exact draws.
 
-## Pilot (here, 4 chains, 20k warm-up + 40k production; not a result)
+## Results (64 chains per arm; burn-in 10k for the posterior summaries; MPSRF from iteration 0)
+
+**Answer.** In every parameterization the ranking is the same: all coefficients at once < one subdomain at a time
+<< one coefficient at a time. One coefficient at a time costs 12-20+ times the forward solves of all at once. MSM
+needs fewer solves than global pCN for the same kind of update, except 2×2 one-at-a-time, but it samples a narrower
+posterior (projected prior, rank 57 or 51) than the global reference.
+
+### Convergence: forward solves per chain until MPSRF stays below 1.2
+
+| target | all at once (25% AR) | one subdomain (50%) | one coefficient (50%) | one coefficient ÷ all at once |
+|---|---|---|---|---|
+| global θ (64) | ga: 319k (MPSRF 1.06 at 1M) | — | g1: 4.36M (1.16 at 5M) | 13.7× |
+| MSM 2×2, rank 57 | m2_a: 254k (1.05 at 1M) | m2_s: 424k (1.10 at 1M) | m2_1: not by 5M (1.30 at 5M) | > 20× |
+| MSM 4×4, rank 51 | m4_a: 202k (1.04 at 1M) | m4_s: 301k (1.06 at 1M) | m4_1: 2.37M (1.06 at 5M) | 11.7× |
+
+MSM arms: range coordinates V₊ᵀθ (the native local coefficients c give the same picture: 1.05-1.10 at the ends,
+1.30 for m2_1). Run lengths: ga, m2_a, m4_a, m2_s, m4_s 1M; g1, m2_1, m4_1 5M. MPSRF at 200k: ga 1.34, g1 5.69;
+m2_a 1.27, m2_s 1.37, m2_1 5.24; m4_a 1.20, m4_s 1.33, m4_1 2.72. Figure: `compare/mpsrf_all.png`.
+
+- Same update, different parameterization: MSM all-at-once needs 1.3× (2×2) and 1.6× (4×4) fewer solves than ga;
+  MSM 4×4 one-at-a-time needs 1.8× fewer than g1; **MSM 2×2 one-at-a-time is slower than g1** (MPSRF 1.30 against
+  1.16 at 5M). Part of every MSM gain comes from its smaller, narrower target (pilot and the a-arms show it with the
+  update held fixed).
+- One-at-a-time arms: their MPSRF rises between about 3k and 20k iterations before it falls (chains drift apart
+  first). With one shared β the per-coordinate acceptance spreads 6-93% (g1), 8-87% (m2_1), 11-81% (m4_1) while the
+  pooled rate is on target, which is a large part of their slowness.
+
+### Acceptance and step sizes
+
+| arm | ga | g1 | m2_a | m4_a | m2_1 | m4_1 | m2_s | m4_s |
+|---|---|---|---|---|---|---|---|---|
+| frozen β | 0.0172 | 0.248 | 0.0177 | 0.0201 | 0.251 | 0.247 | 0.0213 | 0.0608 |
+| mean AR | 25.5% | 52.4% | 25.5% | 25.6% | 51.1% | 51.2% | 50.4% | 50.5% |
+| AR range over scan groups | — | 6-93% | — | — | 8-87% | 11-81% | 46-55% | 34-61% |
+
+### Posterior (`compare/fields_all.png`, `compare/relerr_all.png`)
+
+| target | arms | relative error to the data, median [5%, 95%] | mean pointwise sd of log κ | RMSE of the posterior-mean log κ vs truth | RMSE of the posterior-mean pressure vs truth |
+|---|---|---|---|---|---|
+| global | ga / g1 | 0.00666 [0.00564, 0.00777] / 0.00667 | 0.608 / 0.624 | 0.622 / 0.619 | 1.7e-3 |
+| MSM 2×2 | m2_a, m2_s, m2_1 | 0.0071 [0.0061, 0.0082] | 0.538-0.549 | 0.647-0.652 | 2.4e-3 |
+| MSM 4×4 | m4_a, m4_s, m4_1 | 0.0072 [0.0063, 0.0082] | 0.466-0.472 | 0.592-0.599 | 2.7e-3 |
+
+- **The global reference is confirmed:** ga and the converged g1 (very different samplers) agree on the misfit
+  distribution, the field sd (0.61 vs 0.62) and the posterior mean. Within each MSM partition the three arms agree too.
+- **MSM posteriors are narrower and fit the data slightly worse:** log-κ sd 11% (2×2) and 23% (4×4) below the global
+  reference; relative error 0.0071-0.0072 against 0.0067; pressure-mean error 1.4-1.6× the global one.
+- **Interface artefact:** the 4×4 sd maps have low-variance horizontal bands at y = 0.25, 0.5, 0.75, the 2×2 maps a
+  weaker band at y = 0.5: where the projected prior variance falls to about 35% of the global one (pre-run checks).
+- No arm recovers the low-permeability feature near (0.9, 0.8) of the truth; the data do not constrain it.
+- The relative error of about 0.007 (7 ε) is what the repo's relative-error likelihood implies: it uses ε²‖d‖² as the
+  variance of the whole residual, about √512 times wider per datum than the added noise, so a posterior with about 64
+  active directions sits near ε√64. It is not a failure to fit.
+
+### Against the paper's Example 2
+
+| | paper (4 chains × 170k, two-stage, interface averaging, β = 0.75) | ours at 170k (64 chains, one coefficient at a time) |
+|---|---|---|
+| global | MPSRF ≈ 10, max PSRF ≈ 7.5, no sign of convergence | g1: 5.9 / 5.5 |
+| MSM 2×2 | slightly above 4×4 (≈ 1.5) | m2_1: 5.6 / 2.0 |
+| MSM 4×4 | 1.4 / 1.2 | m4_1: 3.0 / 1.9 |
+| acceptance | 50% / 54% / 55% (fine stage) | 51% (tuned) |
+
+- The paper's ordering for one-at-a-time updates (global worst, 4×4 best) is reproduced; our 2×2 is much closer to
+  global than theirs, and run to convergence 2×2 is the slowest of the three.
+- Not directly comparable: with 4 chains the between-chain matrix has rank ≤ 3, so their 64-parameter MPSRF tests at
+  most 3 directions; their likelihood is wider (σ_F² = 10⁻³ on absolute pressures, written exp(−‖r‖²/(2σ²)) in
+  eq. (6) with Σ = I/(2σ²); our whole-residual variance ε²‖d‖² = 2.0e-4 is 5× smaller, or 2.5× if their code omits the
+  2); two-stage filter; interface averaging instead of projection.
+- The paper only tested one coefficient at a time. All-at-once or subdomain updates converge 8-20× faster here in
+  every parameterization, which shrinks the MSM advantage from "global does not converge" to 1.3-1.6×, at the price
+  of the narrower posterior above.
+
+### Open
+
+- m2_1: extend to about 10M (`bash cluster/submit_ex2_extend.sh 10000000 m2_1`) if its converged value is wanted.
+- IACT / ESS per forward solve after burn-in (`experiments/iact_ess.py`) would measure mixing after the transient,
+  which the MPSRF crossing does not.
+
+## Pilot (here, 4 chains, 20k warm-up + 40k production; not a result; superseded by the results above)
 
 The warm-up reached its target in every arm (last 30%: 26% for ga, 50–51% otherwise); β: ga 0.017, g1 0.22,
 m2_1 0.24, m4_1 0.25, m2_s 0.022, m4_s 0.060. One iteration costs about 0.36 ms (≈ 75 s per 200k-iteration chain).
 No arm is near MPSRF 1.2 at 40k with 4 chains. The pipeline (extension from 20k to 40k, post, compare) ran end to end.
 
-## Running (Juno login node, from the repo root, on branch `ex2-msm-study` or after it is merged)
+## Running (cluster login node, from the repo root; the runs above were made on Ganymede2, cpu-preempt and g1mig)
 
     bash cluster/submit_ex2.sh          # pre-run checks -> 8 arms (after the checks pass) -> comparison (after all arms)
     DRY=1 bash cluster/submit_ex2.sh    # print the sbatch commands only
@@ -113,6 +192,7 @@ No arm is near MPSRF 1.2 at 40k with 4 chains. The pipeline (extension from 20k 
 Extending every arm (chains continue from their checkpoints; warm-up not repeated), e.g. to 1M iterations:
 
     bash cluster/submit_ex2_extend.sh 1000000   # writes cluster/slurm/ex2_<arm>_n1000000.sbatch from the current scripts, submits them, then the comparison
+    bash cluster/submit_ex2_extend.sh 5000000 g1 m2_1 m4_1   # only the named arms (time limit and field stride scale with N_ITER)
 
 Returning the results (raw chains stay on the cluster):
 
