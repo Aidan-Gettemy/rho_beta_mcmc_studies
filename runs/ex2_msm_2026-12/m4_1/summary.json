@@ -1,0 +1,93 @@
+{
+ "runs": [
+  {
+   "n_iter": 200000,
+   "it_start": 0,
+   "wall_sec": 351.73809909820557,
+   "sec_per_chain": 321.31951054930687,
+   "workers": 64,
+   "argv": [
+    "--arm",
+    "m4_1",
+    "--chains",
+    "64",
+    "--workers",
+    "64",
+    "--n-warm",
+    "20000",
+    "--n-iter",
+    "200000",
+    "--seg-len",
+    "20000",
+    "--save-every",
+    "50",
+    "--seed0",
+    "7",
+    "--eps",
+    "0.001",
+    "--data-seed",
+    "2029",
+    "--s-min",
+    "1e-4",
+    "--out",
+    "runs/ex2_msm_2026-12/m4_1"
+   ]
+  },
+  {
+   "n_iter": 1000000,
+   "it_start": 200000,
+   "wall_sec": 848.5210795402527,
+   "sec_per_chain": 790.3993667513132,
+   "workers": 64,
+   "argv": [
+    "--arm",
+    "m4_1",
+    "--chains",
+    "64",
+    "--workers",
+    "64",
+    "--n-warm",
+    "20000",
+    "--n-iter",
+    "1000000",
+    "--seg-len",
+    "20000",
+    "--save-every",
+    "50",
+    "--seed0",
+    "7",
+    "--eps",
+    "0.001",
+    "--data-seed",
+    "2029",
+    "--s-min",
+    "1e-4",
+    "--out",
+    "runs/ex2_msm_2026-12/m4_1"
+   ]
+  }
+ ],
+ "arm": "m4_1",
+ "label": "MSM 4x4, one coefficient at a time",
+ "beta": 0.24670483614201344,
+ "n_iter": 1000000,
+ "data": {
+  "n": 32,
+  "ell": [
+   0.2,
+   0.06
+  ],
+  "r": 64,
+  "nq": 48,
+  "kle_energy": 0.9779794701467515,
+  "n_obs": 512,
+  "eps": 0.001,
+  "seed": 2029,
+  "sigma_p": 0.0006326960880453142,
+  "likelihood_weight": 4879.024171989497,
+  "data_norm": 14.316389816110568,
+  "relerr_at_truth": 0.0009998558082795377,
+  "phi_at_truth": 0.4998558186751639
+ },
+ "rank": 51
+}
