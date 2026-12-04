@@ -7,6 +7,7 @@
     python3 cluster/gen_dd_end_sbatch.py --stage 6 --truth 2027    # extra truth on the 4 x 4 column (ell 0.1 only)
     python3 cluster/gen_dd_end_sbatch.py --stage 7                 # noise sweep (ell 0.1, 4 x 4): eps x 0.5 and x 2
     python3 cluster/gen_dd_end_sbatch.py --stage 8                 # overlap test j-16-DD-H
+    python3 cluster/gen_dd_end_sbatch.py --stage 8 --label i-16-DD-H   # the same overlap, pressure only (own job and submit script)
 
 Every job is self-contained (all flags in the script, conda environment checked).  Official runs use 64 parallel chains per sampler
 (per block for the DD).  Each run is the tune-then-restart protocol: a pilot with the step size adapted (target 25%, floor 1e-4,
@@ -55,6 +56,8 @@ def save_every(cell, restart=None):
 
 
 def burn_in(cell, restart):
+    if cell["method"] == "ddH" and not cell["flux"]:   # pressure-only overlap i-16-DD-H: the same 30% burn-in as the pressure-only reference i-16-DD (240000 of 800000), for a like-for-like comparison
+        return int(0.3 * restart)
     if cell["method"] in ("dd", "ddplus", "ddH"):   # DD converges in 10^2 - 10^4 iterations: never longer than 20% of its (short) restart; --auto-burn extends it if needed
         return min(BURN_FLUX[cell["ell"]], int(0.2 * restart)) if cell["flux"] else int(0.2 * restart)
     return BURN_FLUX[cell["ell"]] if cell["flux"] else int(0.3 * restart)
@@ -170,8 +173,8 @@ def select(stage, truth):
         return [c for c in cs if c["ell"] == 0.1 and c["method"] != "ddH" and (c["method"] == "pcn" or c["nb"] == 4)]
     if stage == 7:      # noise sweep: ell 0.1, 4 x 4: pCN, DD, DD with dual and pooling
         return [c for c in cs if c["ell"] == 0.1 and c["method"] in ("pcn", "dd", "ddplus") and (c["method"] == "pcn" or c["nb"] == 4)]
-    if stage == 8:
-        return [c for c in cs if c["method"] == "ddH"]
+    if stage == 8:      # the flux overlap runs; the pressure-only overlap i-16-DD-H is generated on its own with --label
+        return [c for c in cs if c["method"] == "ddH" and c["flux"]]
     raise SystemExit("stage must be 2, 3, 4, 6, 7 or 8 (stage 5, dual and pooled, is part of stages 3 and 4)")
 
 
@@ -193,9 +196,14 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--stage", type=int, required=True)
     ap.add_argument("--truth", type=int, default=C.DATA_SEED)
+    ap.add_argument("--label", default=None, help="only this cell (e.g. i-16-DD-H); the submit script is then cluster/submit_dd_end_s<N>_<label>_t<truth>.sh, so it never replaces the stage's own submit script")
     ap.add_argument("--ell", type=float, default=None, help="only the cells of this correlation length (e.g. the ell 0.05 overlap extension of stage 8)")
     a = ap.parse_args()
     cells = select(a.stage, a.truth)
+    if a.label:
+        cells = [c for c in C.cells() if c["label"] == a.label]
+        if not cells:
+            raise SystemExit(f"no cell with label {a.label}")
     if a.ell is not None:
         cells = [c for c in cells if c["ell"] == a.ell]
     factors = (0.5, 2.0) if a.stage == 7 else (1.0,)
@@ -232,7 +240,7 @@ def main():
                 rows.append([c["label"], c["ell"], c["flux"], c["method"], c["nb"], a.truth, f, run_dir(c, a.truth, f), tag, "planned"])
             open(f"cluster/slurm/{tag}.sbatch", "w").write(txt)
             names.append(tag)
-    sub = f"cluster/submit_dd_end_s{a.stage}_t{a.truth}.sh"
+    sub = f"cluster/submit_dd_end_s{a.stage}{'_' + a.label if a.label else ''}_t{a.truth}.sh"
     body = ""
     if a.stage == 7:      # the DD post-processing reads the global run of the same data type and eps: submit the DD job after it
         glob = {}
