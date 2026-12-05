@@ -1338,3 +1338,16 @@ Finish stages 1 to 8, write the first paper, then run Stage 9 (paper replication
 - `cluster/slurm/msm_precision_correction_dd_end.sbatch` (g1mig, no sampling): applies the correction to the 64-chain dd_end MSM runs `i-16_t2026/2027/2028` (4 x 4, 95% local energy = 6 local modes, p = 96, rank B = 64) against the global pCN runs `c_t<truth>`. Settings from their summary.json: data noise 3.64% per datum, sigma_rel 0.0016086679 (= 0.0364/sqrt(512)), data seed = truth, pilot step frozen, 1.5M iterations, saved every 40, burn 450k.
 - `msm_precision_correction.py`: `--sigma-rel`, `--data-relerr`, `--data-seed` options (used by the Gauss-Newton check); `--primal-dim 0` = 95% local energy; uncorrected field moments now from the theta mean and covariance (no per-sample fields; same numbers, checked on the 16-chain run).
 - Writes `reports/msm_precision_correction/dd_end_l0.1_p_t<truth>/`.
+## 2026-12-04 Precision correction, 64 chains (results from msm_precision_correction.sbatch)
+- `reports/msm_precision_correction/{d4,d6}_64chains/`: correction applied to the 64-chain exp2_primal_raw (4 local modes, rank B 58) and exp2_6_primal_raw_d6 (6 local modes, rank B 64, no assumption) runs; burn 50k; reference exp1_global.
+
+| log-kappa posterior, vs global | sd ratio | interfaces | interior | mean RMS diff (in global sd) |
+|---|---|---|---|---|
+| 4 modes, uncorrected | 0.84 | 0.76 | 0.88 | 0.18 (0.31) |
+| 4 modes, corrected | 1.02 | 1.06 | 0.99 | 0.10 (0.18) |
+| 6 modes, uncorrected | 0.86 | 0.80 | 0.89 | 0.15 (0.26) |
+| 6 modes, corrected | 1.00 | 1.00 | 1.00 | 0.08 (0.15) |
+
+- With 6 local modes the correction recovers the global posterior sd everywhere (split halves 1.002 / 1.001); the 4-mode overshoot at the interfaces (1.06) is the cost of assuming the 6 null directions uninformed (Gauss-Newton curvature there 0.9-290).
+- CORRECTION to the 16-chain entry above: the MSM mean is NOT far from the global mean. With 64 chains the uncorrected difference is 0.18 (4 modes) and 0.15 (6 modes), and the correction roughly halves it. The 16-chain value (0.57) was Monte Carlo error of 16 chains x 500 saved samples, not a null-space effect. The split halves of the 64-chain d6 run differ (0.15 vs 0.08), so ~0.1 is near the Monte Carlo floor of this comparison.
+- The remaining d6 mean difference is mostly a small positive level shift (+0.05 to +0.2). Sampled data precision on U is about half the Gauss-Newton one (median diagonal 13 vs 30): the posterior is not Gaussian in theta, so the correction is approximate, but the sd and mean agree to Monte Carlo accuracy here.
