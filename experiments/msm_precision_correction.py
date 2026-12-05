@@ -8,8 +8,9 @@ posterior is Gaussian in theta, the data enter as a precision H and a linear ter
 under both priors:
     MSM:     Cov(u)^-1 = diag(1/d_+) + H_UU,      b_U = Cov(u)^-1 E[u]
     global:  Cov_g(u)  = (I + H_UU)^-1,           E_g[u] = Cov_g(u) b_U
-ASSUMPTION: the data do not inform w (H_UW = 0, H_WW = 0), so the global posterior keeps the
-prior N(0, I_6) on w.  Checked at the end with a Gauss-Newton Hessian of Phi (64 extra forward
+ASSUMPTION (only when B is rank deficient, e.g. 4 local modes: 6 null directions): the data do
+not inform w (H_UW = 0, H_WW = 0), so the global posterior keeps the prior N(0, I) on w.  With
+6 local modes B has full rank (r_+ = 64), w is empty and no assumption is made.  Checked at the end with a Gauss-Newton Hessian of Phi (64 extra forward
 solves per point, a few posterior points).
 
 Steps
@@ -19,8 +20,8 @@ Steps
      split-half (first / second half of the chains) gives the Monte Carlo spread of the correction;
   4. Gauss-Newton H in the (u, w) coordinates at --gn-points posterior samples: is H_WW small against 1?
 
-    python experiments/msm_precision_correction.py --chains DIR \
-        --ref runs/msm_local_kle_2026-11/exp1_global/post/fields.npz --out reports/msm_precision_correction
+    python experiments/msm_precision_correction.py --chains DIR --primal-dim 4 --save-every 100 \
+        --ref runs/msm_local_kle_2026-11/exp1_global/post/fields.npz --out reports/msm_precision_correction/d4
 """
 import _common  # noqa: F401
 import argparse
@@ -84,6 +85,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--chains", required=True)
     ap.add_argument("--ref", required=True, help="fields.npz of the global pCN run (run_logk_mean, run_logk_sd)")
+    ap.add_argument("--primal-dim", type=int, default=4, help="local modes per primal block of the chains (4 or 6)")
     ap.add_argument("--burn", type=int, default=50000)
     ap.add_argument("--save-every", type=int, default=100)
     ap.add_argument("--gn-points", type=int, default=8)
@@ -93,10 +95,11 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     rng = np.random.default_rng(a.seed)
 
-    S = MSMSetup()
+    S = MSMSetup(primal_local_dim=a.primal_dim)
     ms, T, n = S.primal, S.kle.T, S.n
     Vp, V0, d_plus = ms.Vp, ms.V0, ms.d[:ms.r_plus]
-    out = dict(r=S.r, r_plus=int(ms.r_plus), burn=a.burn)
+    out = dict(r=S.r, primal_dim=a.primal_dim, p=int(ms.p), r_plus=int(ms.r_plus), null_dim=int(S.r - ms.r_plus),
+               burn=a.burn, save_every=a.save_every, chains_dir=os.path.abspath(a.chains))
 
     # ---- 1. prior-only check
     c = rng.standard_normal((20000, ms.p))
@@ -114,7 +117,7 @@ def main():
     th = th[:, j0:, :]
     out["n_chains"], out["n_samples_per_chain"] = int(C), int(th.shape[1])
     u = th.reshape(-1, S.r) @ Vp
-    off = np.abs(th.reshape(-1, S.r) @ V0).max()
+    off = np.abs(th.reshape(-1, S.r) @ V0).max() if V0.shape[1] else 0.0
     out["max_abs_w_in_chain"] = float(off)               # must be ~0: the primal chain lives on U
 
     mu_g, Sg, H, m_ms, S_ms = correct(u, d_plus)
@@ -164,8 +167,8 @@ def main():
     H_WW, H_UW, H_UU = Hgn[k:, k:], Hgn[:k, k:], Hgn[:k, :k]
     out["gauss_newton"] = dict(
         points=a.gn_points,
-        H_WW_eigs=[float(x) for x in np.linalg.eigvalsh(H_WW)],
-        H_UW_max_abs=float(np.abs(H_UW).max()),
+        H_WW_eigs=[float(x) for x in np.linalg.eigvalsh(H_WW)] if H_WW.size else [],
+        H_UW_max_abs=float(np.abs(H_UW).max()) if H_UW.size else 0.0,
         H_UU_eigs_minmax=[float(np.linalg.eigvalsh(H_UU).min()), float(np.linalg.eigvalsh(H_UU).max())],
         H_UU_diag_median=float(np.median(np.diag(H_UU))),
         sampled_H_UU_diag_median=float(np.median(np.diag(H))),
@@ -187,13 +190,14 @@ def main():
         cb.locator = MaxNLocator(nbins=7); cb.update_ticks()
     lo = float(np.floor(10 * min(mean_g.min(), mean_ms.min(), mean_c.min())) / 10)
     hi = float(np.ceil(10 * max(mean_g.max(), mean_ms.max(), mean_c.max())) / 10)
-    for j, (f, t) in enumerate([(mean_g, "Global pCN posterior mean"), (mean_ms, "MSM posterior mean"),
+    tag = f" ({a.primal_dim} local modes)"
+    for j, (f, t) in enumerate([(mean_g, "Global pCN posterior mean"), (mean_ms, "MSM posterior mean" + tag),
                                 (mean_c, "Corrected MSM mean")]):
         cs = contour(ax[0, j], f, n, "jet", lo, hi)
         ax[0, j].set_title(t)
     cbar(cs, list(ax[0]))
     shi = float(np.ceil(10 * max(sd_g.max(), sd_ms.max(), sd_c.max())) / 10)
-    for j, (f, t) in enumerate([(sd_g, "Global pCN posterior sd"), (sd_ms, "MSM posterior sd"),
+    for j, (f, t) in enumerate([(sd_g, "Global pCN posterior sd"), (sd_ms, "MSM posterior sd" + tag),
                                 (sd_c, "Corrected MSM sd")]):
         cs = contour(ax[1, j], f, n, "jet", 0.0, shi)
         ax[1, j].set_title(t)
