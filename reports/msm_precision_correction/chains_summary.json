@@ -1,0 +1,61 @@
+{
+ "settings": {
+  "kind": "primal_raw",
+  "chains": 16,
+  "n_iter": 100000,
+  "adapt": 10000,
+  "phase_k": null,
+  "s0": 0.2,
+  "step_from": null,
+  "s_min": 0.001,
+  "adapt_every": 100,
+  "init_scale": 1.0,
+  "burn": null,
+  "primal_dim": 4,
+  "dual_energy": 0.95,
+  "alt_L": 1,
+  "alt_no_offset": false,
+  "save_every": 100,
+  "sigma_rel": 0.003,
+  "data_relerr": null,
+  "data_seed": 2026,
+  "seed0": 7,
+  "flux_noise_rel": null,
+  "flux_sigma_rel": 0.08,
+  "workers": 2,
+  "ell": 0.1,
+  "grid": 32,
+  "blocks": 4,
+  "kle_energy": 0.966,
+  "out": "/home/claude/primal16"
+ },
+ "data": {
+  "seed": 2026,
+  "sigma_rel": 0.003,
+  "data_relerr": 0.003,
+  "n_obs": 512,
+  "sigma_p": 0.0015370946436771586,
+  "data_norm": 11.594228708898179,
+  "relerr_at_truth": 0.00319349760521025,
+  "phi_at_truth": 0.5665792752490889,
+  "phi_noise_floor_expected": 0.5
+ },
+ "wall_sec": 1390.9204926490784,
+ "s_frozen": null,
+ "sec_per_chain": 172.84296761453152,
+ "post_acc_mean": 0.2510541666666667,
+ "post_acc_chain_min": 0.22473333333333334,
+ "post_acc_chain_max": 0.3226111111111111,
+ "post_relerr_median_of_chain_medians": 0.020313721150159836,
+ "post_relerr_chain_median_max": 0.020725687965750694,
+ "post_relerr_last": 0.019377758726477623,
+ "s_final_median": [
+  0.05133501812815666
+ ],
+ "s_final_min": [
+  0.040923964232206345
+ ],
+ "s_final_max": [
+  0.05133501812815666
+ ]
+}
