@@ -85,7 +85,11 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--chains", required=True)
     ap.add_argument("--ref", required=True, help="fields.npz of the global pCN run (run_logk_mean, run_logk_sd)")
-    ap.add_argument("--primal-dim", type=int, default=4, help="local modes per primal block of the chains (4 or 6)")
+    ap.add_argument("--primal-dim", type=int, default=4,
+                    help="local modes per primal block of the chains (4 or 6); 0 = 95%% local energy (the dd_end runs: 6 modes)")
+    ap.add_argument("--sigma-rel", type=float, default=0.003, help="likelihood level of the chains (run summary: sigma_rel)")
+    ap.add_argument("--data-relerr", type=float, default=None, help="data noise of the chains (run summary: data_relerr)")
+    ap.add_argument("--data-seed", type=int, default=2026, help="data / truth seed of the chains (run summary: data_seed)")
     ap.add_argument("--burn", type=int, default=50000)
     ap.add_argument("--save-every", type=int, default=100)
     ap.add_argument("--gn-points", type=int, default=8)
@@ -95,11 +99,12 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     rng = np.random.default_rng(a.seed)
 
-    S = MSMSetup(primal_local_dim=a.primal_dim)
+    S = MSMSetup(primal_local_dim=(a.primal_dim or None))
     ms, T, n = S.primal, S.kle.T, S.n
     Vp, V0, d_plus = ms.Vp, ms.V0, ms.d[:ms.r_plus]
     out = dict(r=S.r, primal_dim=a.primal_dim, p=int(ms.p), r_plus=int(ms.r_plus), null_dim=int(S.r - ms.r_plus),
-               burn=a.burn, save_every=a.save_every, chains_dir=os.path.abspath(a.chains))
+               burn=a.burn, save_every=a.save_every, chains_dir=os.path.abspath(a.chains),
+               sigma_rel=a.sigma_rel, data_relerr=a.data_relerr, data_seed=a.data_seed)
 
     # ---- 1. prior-only check
     c = rng.standard_normal((20000, ms.p))
@@ -111,10 +116,10 @@ def main():
 
     # ---- 2. correct the chains
     z = np.load(os.path.join(a.chains, "chains.npz"))
-    th = z["theta"].astype(float)                        # (C, n_save, r)
+    th = z["theta"]                        # (C, n_save, r)
     C = th.shape[0]
     j0 = a.burn // a.save_every
-    th = th[:, j0:, :]
+    th = np.asarray(th[:, j0:, :], dtype=float)
     out["n_chains"], out["n_samples_per_chain"] = int(C), int(th.shape[1])
     u = th.reshape(-1, S.r) @ Vp
     off = np.abs(th.reshape(-1, S.r) @ V0).max() if V0.shape[1] else 0.0
@@ -122,8 +127,9 @@ def main():
 
     mu_g, Sg, H, m_ms, S_ms = correct(u, d_plus)
     mean_c, sd_c = field_moments(T, Vp, V0, mu_g, Sg)
-    Y = th.reshape(-1, S.r) @ T.T
-    mean_ms, sd_ms = Y.mean(0), Y.std(0)
+    flat = th.reshape(-1, S.r)
+    mean_ms = T @ flat.mean(0)                                   # same as the sample moments of T theta,
+    sd_ms = np.sqrt(np.einsum("ij,jk,ik->i", T, np.cov(flat, rowvar=False, bias=True), T))   # without forming every field
     out["H_UU_eigs"] = dict(min=float(np.linalg.eigvalsh(H).min()), max=float(np.linalg.eigvalsh(H).max()))
 
     halves = []
@@ -149,10 +155,9 @@ def main():
     out["global_ref_logk_sd_mean"] = float(sd_g.mean())
 
     # ---- 4. Gauss-Newton check of the assumption on w
-    data = MS.Data(S, 0.003, 2026)
+    data = MS.Data(S, a.sigma_rel, a.data_seed, data_relerr=a.data_relerr)
     V = np.hstack([Vp, V0])                              # columns: 58 u directions, 6 w directions
     eps = 1e-4
-    flat = th.reshape(-1, S.r)
     pts = flat[rng.choice(len(flat), a.gn_points, replace=False)]
     Hs = []
     for t0 in pts:
@@ -190,7 +195,7 @@ def main():
         cb.locator = MaxNLocator(nbins=7); cb.update_ticks()
     lo = float(np.floor(10 * min(mean_g.min(), mean_ms.min(), mean_c.min())) / 10)
     hi = float(np.ceil(10 * max(mean_g.max(), mean_ms.max(), mean_c.max())) / 10)
-    tag = f" ({a.primal_dim} local modes)"
+    tag = f" ({ms.r_k[0]} local modes)"
     for j, (f, t) in enumerate([(mean_g, "Global pCN posterior mean"), (mean_ms, "MSM posterior mean" + tag),
                                 (mean_c, "Corrected MSM mean")]):
         cs = contour(ax[0, j], f, n, "jet", lo, hi)

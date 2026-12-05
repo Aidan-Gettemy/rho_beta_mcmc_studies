@@ -1333,3 +1333,8 @@ Finish stages 1 to 8, write the first paper, then run Stage 9 (paper replication
 - Figure `reports/msm_prior_moments/msm_prior_moments.{png,pdf}` (filled contours, jet, shared colorbar for global and MSM in each row): pointwise variance, pointwise mean, and the 1024 x 1024 sample covariance (cell index m = ix * n + iy), each with an MSM - global panel. Numbers in `summary.json`.
 - MSM pointwise variance averages 0.78 of global (0.757 vs 0.967; exact ratio 0.783), from 0.30 at the interface crossings to 1.17 inside the blocks: lowest along the interfaces, higher than global in the block centres. Means are zero within Monte Carlo error (max |mean| 0.025). rank B = 58; Sigma_11 = 0.49.
 - Check: largest entrywise gap between sample and exact covariance 0.038 (global) and 0.045 (MSM), Monte Carlo error at 10k samples.
+
+## 2026-12-04 Precision correction on the dd_end truths (ell 0.1, pressure only): job
+- `cluster/slurm/msm_precision_correction_dd_end.sbatch` (g1mig, no sampling): applies the correction to the 64-chain dd_end MSM runs `i-16_t2026/2027/2028` (4 x 4, 95% local energy = 6 local modes, p = 96, rank B = 64) against the global pCN runs `c_t<truth>`. Settings from their summary.json: data noise 3.64% per datum, sigma_rel 0.0016086679 (= 0.0364/sqrt(512)), data seed = truth, pilot step frozen, 1.5M iterations, saved every 40, burn 450k.
+- `msm_precision_correction.py`: `--sigma-rel`, `--data-relerr`, `--data-seed` options (used by the Gauss-Newton check); `--primal-dim 0` = 95% local energy; uncorrected field moments now from the theta mean and covariance (no per-sample fields; same numbers, checked on the 16-chain run).
+- Writes `reports/msm_precision_correction/dd_end_l0.1_p_t<truth>/`.
