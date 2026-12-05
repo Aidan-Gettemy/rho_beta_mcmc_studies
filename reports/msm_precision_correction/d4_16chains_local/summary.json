@@ -1,0 +1,72 @@
+{
+  "r": 64,
+  "r_plus": 58,
+  "burn": 50000,
+  "prior_check": {
+    "n": 20000,
+    "max_abs_Sg_minus_I": 0.05417965364401711,
+    "max_abs_mean": 0.02607195908364045,
+    "max_abs_H": 0.06689328150150509
+  },
+  "n_chains": 16,
+  "n_samples_per_chain": 500,
+  "max_abs_w_in_chain": 7.978782633026592e-08,
+  "H_UU_eigs": {
+    "min": -0.3488035031791282,
+    "max": 158.88928744714565
+  },
+  "msm_uncorrected": {
+    "sd_ratio_mean": 0.8270500086117749,
+    "sd_ratio_interface": 0.7502336988135052,
+    "sd_ratio_interior": 0.8665944994546713,
+    "mean_rms_diff": 0.5747743422207141,
+    "mean_rms_diff_over_sd": 1.025622936095892
+  },
+  "corrected": {
+    "sd_ratio_mean": 1.0048859860240107,
+    "sd_ratio_interface": 1.0511981479148929,
+    "sd_ratio_interior": 0.9810448139263377,
+    "mean_rms_diff": 0.5924396231084231,
+    "mean_rms_diff_over_sd": 1.0622452524135007
+  },
+  "split_half_corrected": [
+    {
+      "sd_ratio_mean": 1.011498157930507,
+      "sd_ratio_interface": 1.0537892416567063,
+      "sd_ratio_interior": 0.9897270083199781,
+      "mean_rms_diff": 0.6023303564750603,
+      "mean_rms_diff_over_sd": 1.079937151305555
+    },
+    {
+      "sd_ratio_mean": 1.0029986103998874,
+      "sd_ratio_interface": 1.0529947074985477,
+      "sd_ratio_interior": 0.9772609746153694,
+      "mean_rms_diff": 0.586966221418705,
+      "mean_rms_diff_over_sd": 1.0521873108924433
+    }
+  ],
+  "split_half_sd_rms_diff": 0.04183697262578818,
+  "global_ref_logk_sd_mean": 0.5697802346665849,
+  "gauss_newton": {
+    "points": 8,
+    "H_WW_eigs": [
+      0.9469596346885755,
+      3.4853707238861964,
+      6.956342674761406,
+      10.808938265663128,
+      91.93240195459408,
+      385.9828133429712
+    ],
+    "H_UW_max_abs": 513.1831445421083,
+    "H_UU_eigs_minmax": [
+      0.26138526962687486,
+      2162.379782611231
+    ],
+    "H_UU_diag_median": 25.43648546504031,
+    "sampled_H_UU_diag_median": 12.235399532188318,
+    "field_sd_ratio_assumption_vs_full": {
+      "mean": 1.0712743087956653,
+      "max": 1.3697761735054754
+    }
+  }
+}
