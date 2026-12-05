@@ -1,0 +1,70 @@
+{
+  "r": 64,
+  "primal_dim": 6,
+  "p": 96,
+  "r_plus": 64,
+  "null_dim": 0,
+  "burn": 50000,
+  "save_every": 50,
+  "chains_dir": "/scratch/ganymede2/arg210006/rho_beta_mcmc_studies/runs/msm_local_kle_2026-11/exp2_6_primal_raw_d6",
+  "prior_check": {
+    "n": 20000,
+    "max_abs_Sg_minus_I": 0.07002134210583581,
+    "max_abs_mean": 0.019125712500088522,
+    "max_abs_H": 0.07406752369754553
+  },
+  "n_chains": 64,
+  "n_samples_per_chain": 1000,
+  "max_abs_w_in_chain": 0.0,
+  "H_UU_eigs": {
+    "min": -0.28229889929337626,
+    "max": 193.9582184581546
+  },
+  "msm_uncorrected": {
+    "sd_ratio_mean": 0.8622401725601345,
+    "sd_ratio_interface": 0.8006987248616881,
+    "sd_ratio_interior": 0.8939212728546008,
+    "mean_rms_diff": 0.15205814162868397,
+    "mean_rms_diff_over_sd": 0.2593499173831522
+  },
+  "corrected": {
+    "sd_ratio_mean": 0.9995290604129465,
+    "sd_ratio_interface": 1.0030185883933687,
+    "sd_ratio_interior": 0.9977326761863388,
+    "mean_rms_diff": 0.08377835706760854,
+    "mean_rms_diff_over_sd": 0.1468672802287401
+  },
+  "split_half_corrected": [
+    {
+      "sd_ratio_mean": 1.0021179174745223,
+      "sd_ratio_interface": 1.0097872052136887,
+      "sd_ratio_interior": 0.9981698226028801,
+      "mean_rms_diff": 0.1481083621179269,
+      "mean_rms_diff_over_sd": 0.26288944796349667
+    },
+    {
+      "sd_ratio_mean": 1.0005066902635826,
+      "sd_ratio_interface": 0.9989682017814465,
+      "sd_ratio_interior": 1.0012986932100074,
+      "mean_rms_diff": 0.0791136142880545,
+      "mean_rms_diff_over_sd": 0.13843722066640599
+    }
+  ],
+  "split_half_sd_rms_diff": 0.04680782753907809,
+  "global_ref_logk_sd_mean": 0.5697802346665849,
+  "gauss_newton": {
+    "points": 8,
+    "H_WW_eigs": [],
+    "H_UW_max_abs": 0.0,
+    "H_UU_eigs_minmax": [
+      0.007618954897426046,
+      1793.8812611756553
+    ],
+    "H_UU_diag_median": 29.87444738529438,
+    "sampled_H_UU_diag_median": 13.37161334556328,
+    "field_sd_ratio_assumption_vs_full": {
+      "mean": 1.0,
+      "max": 1.0
+    }
+  }
+}
