@@ -1333,3 +1333,17 @@ Finish stages 1 to 8, write the first paper, then run Stage 9 (paper replication
 - Figure `reports/msm_prior_moments/msm_prior_moments.{png,pdf}` (filled contours, jet, shared colorbar for global and MSM in each row): pointwise variance, pointwise mean, and the 1024 x 1024 sample covariance (cell index m = ix * n + iy), each with an MSM - global panel. Numbers in `summary.json`.
 - MSM pointwise variance averages 0.78 of global (0.757 vs 0.967; exact ratio 0.783), from 0.30 at the interface crossings to 1.17 inside the blocks: lowest along the interfaces, higher than global in the block centres. Means are zero within Monte Carlo error (max |mean| 0.025). rank B = 58; Sigma_11 = 0.49.
 - Check: largest entrywise gap between sample and exact covariance 0.038 (global) and 0.045 (MSM), Monte Carlo error at 10k samples.
+
+## 2026-12-04 Precision correction, 64 chains (results from msm_precision_correction.sbatch)
+- `reports/msm_precision_correction/{d4,d6}_64chains/`: correction applied to the 64-chain exp2_primal_raw (4 local modes, rank B 58) and exp2_6_primal_raw_d6 (6 local modes, rank B 64, no assumption) runs; burn 50k; reference exp1_global.
+
+| log-kappa posterior, vs global | sd ratio | interfaces | interior | mean RMS diff (in global sd) |
+|---|---|---|---|---|
+| 4 modes, uncorrected | 0.84 | 0.76 | 0.88 | 0.18 (0.31) |
+| 4 modes, corrected | 1.02 | 1.06 | 0.99 | 0.10 (0.18) |
+| 6 modes, uncorrected | 0.86 | 0.80 | 0.89 | 0.15 (0.26) |
+| 6 modes, corrected | 1.00 | 1.00 | 1.00 | 0.08 (0.15) |
+
+- With 6 local modes the correction recovers the global posterior sd everywhere (split halves 1.002 / 1.001); the 4-mode overshoot at the interfaces (1.06) is the cost of assuming the 6 null directions uninformed (Gauss-Newton curvature there 0.9-290).
+- CORRECTION to the 16-chain entry above: the MSM mean is NOT far from the global mean. With 64 chains the uncorrected difference is 0.18 (4 modes) and 0.15 (6 modes), and the correction roughly halves it. The 16-chain value (0.57) was Monte Carlo error of 16 chains x 500 saved samples, not a null-space effect. The split halves of the 64-chain d6 run differ (0.15 vs 0.08), so ~0.1 is near the Monte Carlo floor of this comparison.
+- The remaining d6 mean difference is mostly a small positive level shift (+0.05 to +0.2). Sampled data precision on U is about half the Gauss-Newton one (median diagonal 13 vs 30): the posterior is not Gaussian in theta, so the correction is approximate, but the sd and mean agree to Monte Carlo accuracy here.
