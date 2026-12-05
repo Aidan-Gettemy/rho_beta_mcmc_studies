@@ -1,0 +1,73 @@
+{
+  "r": 64,
+  "primal_dim": 0,
+  "p": 96,
+  "r_plus": 64,
+  "null_dim": 0,
+  "burn": 450000,
+  "save_every": 40,
+  "chains_dir": "/scratch/ganymede2/arg210006/rho_beta_mcmc_studies/runs/msm_local_kle_2026-11/dd_end/l0.1/p/i-16_t2026",
+  "sigma_rel": 0.0016086679,
+  "data_relerr": 0.0364,
+  "data_seed": 2026,
+  "prior_check": {
+    "n": 20000,
+    "max_abs_Sg_minus_I": 0.07002134210583581,
+    "max_abs_mean": 0.019125712500088522,
+    "max_abs_H": 0.07406752369754553
+  },
+  "n_chains": 64,
+  "n_samples_per_chain": 26250,
+  "max_abs_w_in_chain": 0.0,
+  "H_UU_eigs": {
+    "min": -0.12557224389844615,
+    "max": 559.8833399581247
+  },
+  "msm_uncorrected": {
+    "sd_ratio_mean": 0.8171843241796259,
+    "sd_ratio_interface": 0.7709810553348818,
+    "sd_ratio_interior": 0.8409694389103523,
+    "mean_rms_diff": 0.16507348922806353,
+    "mean_rms_diff_over_sd": 0.3122374733811302
+  },
+  "corrected": {
+    "sd_ratio_mean": 0.98556279262566,
+    "sd_ratio_interface": 0.9829928745778383,
+    "sd_ratio_interior": 0.9868857681887397,
+    "mean_rms_diff": 0.029240985454364585,
+    "mean_rms_diff_over_sd": 0.05613742432009037
+  },
+  "split_half_corrected": [
+    {
+      "sd_ratio_mean": 0.9917354719090057,
+      "sd_ratio_interface": 0.9900614139384692,
+      "sd_ratio_interior": 0.9925972650654356,
+      "mean_rms_diff": 0.03606031037161161,
+      "mean_rms_diff_over_sd": 0.06912612836227687
+    },
+    {
+      "sd_ratio_mean": 0.9802260092985666,
+      "sd_ratio_interface": 0.9768740478735273,
+      "sd_ratio_interior": 0.9819515752392673,
+      "mean_rms_diff": 0.02650481648833116,
+      "mean_rms_diff_over_sd": 0.050940398894800946
+    }
+  ],
+  "split_half_sd_rms_diff": 0.013596978825367692,
+  "global_ref_logk_sd_mean": 0.5202455594913941,
+  "gauss_newton": {
+    "points": 8,
+    "H_WW_eigs": [],
+    "H_UW_max_abs": 0.0,
+    "H_UU_eigs_minmax": [
+      0.025489971812367618,
+      6119.027823021132
+    ],
+    "H_UU_diag_median": 101.08370611281407,
+    "sampled_H_UU_diag_median": 43.9809523412043,
+    "field_sd_ratio_assumption_vs_full": {
+      "mean": 1.0,
+      "max": 1.0
+    }
+  }
+}
