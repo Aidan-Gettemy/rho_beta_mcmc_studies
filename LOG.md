@@ -1319,6 +1319,17 @@ Finish stages 1 to 8, write the first paper, then run Stage 9 (paper replication
 - `cluster/slurm/dd_end_iact_t2026.sbatch`: runs `experiments/iact_ess.py` on i-16-DD, j-16-DD, j-16-DD-H (`--blocks`) and the global runs c, d (`--key theta --extra-thin 4`) side by side as five processes (8 CPUs, 48 GB, 3 h, g1mig; the same conda environment check as the other jobs; one thread per process; runs without chains.npz are skipped with a message). Writes `RUN/post/iact.json` for each; logs in `logs/iact_*`. Dry-run of the same commands on synthetic chains passes; not yet run on the real chains.
 - Submit: `sbatch cluster/slurm/dd_end_iact_t2026.sbatch`. Push back only the small files: `git add --sparse -f runs/msm_local_kle_2026-11/dd_end/l0.1/*/*/post/iact.json`, then check `git diff --cached --name-only | grep chains.npz` prints nothing.
 
+## 2026-12-04 IACT results, ell 0.1, 4 x 4, truth 2026 (PR #303; `post/iact.json`, tau in iterations, worst linear functional, DD per block)
+| cell | tau (largest block) | held-out tau | smallest ESS | ESS per CPU-s | its to MPSRF<1.2 | its / tau | flags |
+|---|---|---|---|---|---|---|---|
+| c global, pressure only | 33,353 | 26,151 | 2,015 | 0.020 | 139,867 | 4.2 | N D / tau = 31 (< 50: estimate unreliable, tau probably too low); window 1478 of 1640 |
+| i-16-DD | 189 | 189 | 189,173 | 4.7 | 227 | 1.2 | 11 of 16 blocks have tau <= 2 D = 80: floored by the saved spacing (upper bounds); the largest block is resolved |
+| i-16-DD-H | 912 | 838 | 39,296 | 0.83 | 4,485 | 4.9 | all clear |
+| d global, pressure + flux | 5,271 | 4,518 | 6,010 | 0.18 | 21,993 | 4.2 | all clear |
+| j-16-DD | 184 | 184 | 95,628 | 2.0 | 375 | 2.0 | all clear |
+| j-16-DD-H | 975 | 992 | 18,058 | 0.28 | 3,711 | 3.8 | all clear |
+- Overlap raises the worst block tau 4.8 x (189 to 912, pressure only) and 5.3 x (184 to 975, flux); the sum of block taus rises 6.1 x and 6.0 x (a lower bound without flux, since 11 DD blocks sit at the spacing floor). The local dimension grows from 6 to 11 to 17 coefficients with the halo. Iterations to MPSRF < 1.2 are 4 to 5 tau for the global runs and the overlap runs, 1 to 2 tau without overlap: the extra cost of overlap is slower mixing, not a longer transient.
+- Worst-direction ESS per CPU-second against global: DD 234 x (pressure only) and 11 x (flux); overlap 41 x and 1.5 x. With flux the overlap keeps most of its accuracy gain (error ratio 1.35 against 1.87) but loses most of the efficiency advantage. The global pressure-only tau is probably underestimated (N D / tau = 31), so these ratios are conservative. Targets differ (DD is biased), so efficiency is only read together with the error and sd ratios.
 ## 2026-12-04 Precision correction of the primal MSM posterior (no sampler change)
 - `experiments/msm_precision_correction.py`: corrects MSM primal-raw samples towards the global-prior posterior in precision space on U = range(B) (58 of 64 directions): H = Cov(u)^-1 - diag(1/d_+), global Cov(u) = (I + H)^-1, mean = Cov_g(u) Cov(u)^-1 E[u]. Assumes the data do not inform the 6 null directions w (prior N(0, I_6) kept). Checks: prior-only draws (correction returns I to 0.05), split half, Gauss-Newton Hessian in (u, w) at 8 posterior samples.
 - Chains: 16 primal_raw chains run locally with the exp2 settings (seed0 7, chains 0-15, 100k iterations, adapt 10k, sigma_rel 0.003, data seed 2026; 173 s per chain); burn 50k, 8,000 samples. Not committed (outside the repo); `chains_summary.json` copied. Reference: `exp1_global/post/fields.npz`.
