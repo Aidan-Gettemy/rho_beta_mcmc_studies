@@ -9,7 +9,7 @@ Rows
   (d) the fields of (c) projected back onto the global ell = 0.1 KLE (L2 projection,
       theta = T^+ f_loc, f = T theta): continuous again
   (e) cumulative KLE energy sum_{k<=m} lambda_k / sum lambda against m for ell = 0.1
-      and ell = 0.4, with the 90%, 95% and 99% crossings marked.
+      and ell = 0.4, with the 85%, 95% and 99% crossings marked.
 
 A block of side 1/4 at ell = 0.1 has ell / side = 0.4, so each local problem of (c)
 is the ell = 0.4 problem of (a) rescaled: that is why (a) is shown.
@@ -21,6 +21,7 @@ import sys
 
 import numpy as np
 import matplotlib
+import matplotlib.ticker
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec
@@ -32,7 +33,7 @@ from brho.physics2d import Darcy2D                   # noqa: E402
 from brho.msm_local import KLE_ENERGY_R64            # noqa: E402
 
 N_GRID, BLOCKS, LOCAL_DIM = 32, 4, 4
-LEVELS = ((0.90, "-."), (0.95, "--"), (0.99, ":"))
+LEVELS = ((0.85, "-."), (0.95, "--"), (0.99, ":"))
 N_CONTOUR = 21
 N_SAMPLES, SEED = 4, 2026
 OUT = os.path.join(os.path.dirname(__file__), "fig1_msm_projection")
@@ -98,10 +99,6 @@ for i, (F, label, ref) in enumerate(rows):
             for t in np.arange(1, BLOCKS) / BLOCKS:
                 ax.axvline(t, color="k", lw=0.5, alpha=0.6)
                 ax.axhline(t, color="k", lw=0.5, alpha=0.6)
-        if ref is not None:
-            ax.text(0.03, 0.03, "%.2f" % relerr(F[j], ref[j]), transform=ax.transAxes,
-                    fontsize=7, color="k",
-                    bbox=dict(boxstyle="round,pad=0.15", fc="w", ec="none", alpha=0.8))
         if j == 0:
             ax.set_title(label, loc="left", fontsize=9)
     cax = fig.add_subplot(gs[i, -1])
@@ -109,7 +106,7 @@ for i, (F, label, ref) in enumerate(rows):
 
 # ---- (e) cumulative energy
 ax = fig.add_subplot(gs[4, :])
-mmax = 100
+mmax = N_GRID * N_GRID
 styles = {0.1: dict(color="#1f5aa6", ls="-"), 0.4: dict(color="#c2410c", ls="-")}
 ymin = 0.0
 for ell, K in ((0.1, kle01), (0.4, kle04)):
@@ -129,11 +126,13 @@ for lev, ls in LEVELS:
     ax.axhline(lev, color="0.5", ls=ls, lw=0.8)
 for lev, ls in LEVELS:
     ax.plot([], [], color="0.3", ls=ls, lw=1.0, label="%d%% energy" % round(100 * lev))
-ax.set_xlim(0, mmax); ax.set_ylim(0, 1.01)
+ax.set_xscale("log")
+ax.set_xlim(1, mmax); ax.set_ylim(0, 1.01)
 ax.set_xlabel("number of KLE modes $m$")
 ax.set_ylabel(r"$\Sigma_{k\leq m}\lambda_k \,/\, \Sigma_k\lambda_k$")
 ax.set_title(r"(e) cumulative KLE energy, $32\times32$ grid", loc="left", fontsize=9)
-ax.legend(loc="lower left", bbox_to_anchor=(0.60, 0.02), fontsize=8, frameon=False)
+ax.legend(loc="lower left", bbox_to_anchor=(0.74, 0.02), fontsize=8, frameon=False)
+ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: "%g" % v))
 ax.spines[["top", "right"]].set_visible(False)
 
 fig.savefig(OUT + ".png", dpi=200, bbox_inches="tight")
