@@ -79,6 +79,8 @@ COMPARE = """python experiments/run_ex2_compare.py --root {root}
 ap = argparse.ArgumentParser()
 ap.add_argument("--lik-scale", type=float, default=None, help="likelihood precision factor (default: the original study)")
 ap.add_argument("--arms", nargs="*", default=None, help="only these arms (default: all ARMS)")
+ap.add_argument("--n-iter", type=int, default=1000000, help="first run length of every arm except one-coefficient")
+ap.add_argument("--n-iter-coord", type=int, default=5000000, help="first run length of g1, m2_1, m4_1")
 cl = ap.parse_args()
 os.makedirs("cluster/slurm", exist_ok=True)
 
@@ -88,11 +90,11 @@ if cl.lik_scale is not None:
         tag, root, desc = "", ROOT, ""
     else:
         tag = f"p{K:g}".replace(".", "_"); root = f"{ROOT}_{tag}"; desc = f"Likelihood precision x{K:g}. "
-    long_arms = {"g1", "m2_1", "m4_1"}           # one coefficient at a time: 5M; all others (incl. gb16, gb4): 1M
+    long_arms = {"g1", "m2_1", "m4_1"}           # one coefficient at a time: --n-iter-coord; all others: --n-iter
     jobs = []
     for arm in (cl.arms or list(ARMS)):
         spec = ARMS[arm]
-        n_iter = 5000000 if arm in long_arms else 1000000
+        n_iter = cl.n_iter_coord if arm in long_arms else cl.n_iter
         name = f"ex2{tag}_{arm}"
         minutes = 60 + 20 * n_iter // 1000000
         stride = 500 * max(1, n_iter // 1000000)

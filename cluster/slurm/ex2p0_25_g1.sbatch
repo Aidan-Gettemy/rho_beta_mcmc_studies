@@ -4,7 +4,7 @@
 #SBATCH --cpus-per-task=64
 #SBATCH --mem=32G
 #SBATCH --partition=g1mig
-#SBATCH --time=02:40:00
+#SBATCH --time=01:40:00
 #SBATCH -J ex2p0_25_g1
 #SBATCH -o logs/ex2p0_25_g1-%j.out
 #
@@ -32,7 +32,7 @@ OUT=runs/ex2_msm_2026-12_p0_25/g1
 # and submit the copy.  The warm-up is not repeated (beta.json is kept), every chain continues from its checkpoint,
 # and the result equals a run made straight to the new N_ITER.  Keep every other flag unchanged (they are checked
 # against $OUT/manifest.json).
-N_ITER=5000000
+N_ITER=2000000
 # Arm g1: global pCN, one theta at a time; target acceptance 50%, one step size for the whole arm.
 # Warm-up: 20,000 iterations from prior draws (seeds [7, chain, 0]), step adapted toward the target; frozen
 # beta = median over the 64 chains of the geometric-mean step over the last 30% of the warm-up.
@@ -44,4 +44,4 @@ python experiments/run_ex2_chains.py --arm g1 --chains 64 --workers 64 --n-warm 
 # Post-processing: burn-in 10,000 iterations (relative-error posterior, posterior fields, samples use iterations
 # >= 10,000); posterior fields from every 500th iteration after burn-in, all chains; MPSRF from iteration 0 (group
 # convention, burn-in not applied) with log-spaced curve points.
-python experiments/run_ex2_post.py --dir "$OUT" --tail-start 10000 --field-stride 2500 --trace-chains 8 --seed 11
+python experiments/run_ex2_post.py --dir "$OUT" --tail-start 10000 --field-stride 1000 --trace-chains 8 --seed 11

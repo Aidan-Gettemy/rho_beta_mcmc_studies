@@ -4,7 +4,7 @@
 #SBATCH --cpus-per-task=64
 #SBATCH --mem=32G
 #SBATCH --partition=g1mig
-#SBATCH --time=01:20:00
+#SBATCH --time=01:10:00
 #SBATCH -J ex2p0_25_gb16
 #SBATCH -o logs/ex2p0_25_gb16-%j.out
 #
@@ -32,7 +32,7 @@ OUT=runs/ex2_msm_2026-12_p0_25/gb16
 # and submit the copy.  The warm-up is not repeated (beta.json is kept), every chain continues from its checkpoint,
 # and the result equals a run made straight to the new N_ITER.  Keep every other flag unchanged (they are checked
 # against $OUT/manifest.json).
-N_ITER=1000000
+N_ITER=500000
 # Arm gb16: global pCN, 16 theta at a time; target acceptance 50%, one step size for the whole arm.
 # Warm-up: 20,000 iterations from prior draws (seeds [7, chain, 0]), step adapted toward the target; frozen
 # beta = median over the 64 chains of the geometric-mean step over the last 30% of the warm-up.
