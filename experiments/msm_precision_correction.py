@@ -81,6 +81,41 @@ def interface_mask(n, blocks=4, width=1):
     return E.ravel()
 
 
+def gaussian_draws(mu, Sig, n, rng):
+    """n draws from N(mu, Sig), Sig positive semi-definite (rank-deficient allowed)."""
+    w, V = np.linalg.eigh((Sig + Sig.T) / 2)
+    L = V * np.sqrt(np.clip(w, 0, None))
+    return mu[None] + rng.standard_normal((n, len(mu))) @ L.T
+
+
+def pressure_samples(a, S, data, T, Vp, V0, mu_u, S_u, flat, mean_c, sd_c, mean_ms, sd_ms, mean_g, rng):
+    """Push theta draws through the forward model. Three sets of the same size:
+    corrected Gaussian N(mu, Gamma); Gaussian fitted to the MSM chains (check of the Gaussian route);
+    actual MSM chain states (what the chain itself gives). Relative error as in the chains: ||p_obs - d|| / ||d||."""
+    nP = a.n_pressure
+    mu = Vp @ mu_u
+    Gam = Vp @ S_u @ Vp.T + V0 @ V0.T
+    sets = {"corrected_gaussian": gaussian_draws(mu, Gam, nP, rng),
+            "msm_gaussian": gaussian_draws(flat.mean(0), np.cov(flat, rowvar=False), nP, rng),
+            "msm_chain_states": flat[rng.choice(len(flat), nP, replace=False)]}
+    lk_true = S.kle.field(data.theta_true)
+    p_true = S.phys.solve(np.exp(lk_true))
+    res, save = {}, dict(logk_true=lk_true, p_true=p_true, logk_mean_corrected=mean_c, logk_sd_corrected=sd_c,
+                         logk_mean_msm=mean_ms, logk_sd_msm=sd_ms, logk_mean_global=mean_g, grid_n=S.n)
+    for name, th in sets.items():
+        P = np.array([S.phys.solve(np.exp(S.kle.field(t))) for t in th])
+        rel = np.linalg.norm(P[:, S.phys.obs_mask] - data.d[None], axis=1) / data.dnorm
+        res[name] = dict(n=nP, relerr_median=float(np.median(rel)), relerr_mean=float(rel.mean()),
+                         p_sd_mean=float(P.std(0).mean()))
+        save[f"p_mean_{name}"], save[f"p_sd_{name}"], save[f"relerr_{name}"] = P.mean(0), P.std(0), rel
+    rms = lambda e: float(np.sqrt(np.mean(e ** 2)))
+    res["logk_err_rms_vs_truth"] = dict(corrected=rms(mean_c - lk_true), msm=rms(mean_ms - lk_true),
+                                         global_=rms(mean_g - lk_true))
+    res["noise_relerr"] = float(data.relerr_truth)
+    np.savez_compressed(os.path.join(a.out, "fields_corrected.npz"), **save)
+    return res
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--chains", required=True)
@@ -94,6 +129,11 @@ def main():
     ap.add_argument("--save-every", type=int, default=100)
     ap.add_argument("--gn-points", type=int, default=8)
     ap.add_argument("--seed", type=int, default=11)
+    ap.add_argument("--n-pressure", type=int, default=0,
+                    help="if > 0: draw this many theta from the corrected Gaussian N(mu, Gamma), solve for the pressure, "
+                         "and write fields_corrected.npz (corrected log-kappa and pressure fields, relative errors). "
+                         "As a check, the same number of draws from the Gaussian fitted to the uncorrected MSM chains and "
+                         "the same number of actual MSM chain states are solved too.")
     ap.add_argument("--out", default=os.path.join(_common.REPO, "reports", "msm_precision_correction"))
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
@@ -219,6 +259,11 @@ def main():
             axx.axvline(g, color="k", lw=0.5, ls="--"); axx.axhline(g, color="k", lw=0.5, ls="--")
     for ext in ("png", "pdf"):
         fig.savefig(os.path.join(a.out, f"msm_precision_correction.{ext}"), dpi=200)
+
+    # ---- 6. pressure from the corrected Gaussian (optional)
+    if a.n_pressure > 0:
+        out["pressure"] = pressure_samples(a, S, data, T, Vp, V0, mu_g, Sg, flat, mean_c, sd_c, mean_ms, sd_ms,
+                                           mean_g, rng)
     with open(os.path.join(a.out, "summary.json"), "w") as f:
         json.dump(out, f, indent=2)
     print(json.dumps(out, indent=2))
