@@ -7,6 +7,9 @@
   "burn": 50000,
   "save_every": 100,
   "chains_dir": "/scratch/ganymede2/arg210006/rho_beta_mcmc_studies/runs/msm_local_kle_2026-11/exp2_primal_raw",
+  "sigma_rel": 0.003,
+  "data_relerr": null,
+  "data_seed": 2026,
   "prior_check": {
     "n": 20000,
     "max_abs_Sg_minus_I": 0.06057856649963706,
@@ -22,10 +25,10 @@
   },
   "msm_uncorrected": {
     "sd_ratio_mean": 0.8363289691289214,
-    "sd_ratio_interface": 0.7593409923132128,
+    "sd_ratio_interface": 0.7593409923132127,
     "sd_ratio_interior": 0.8759618329334578,
-    "mean_rms_diff": 0.1778033463475836,
-    "mean_rms_diff_over_sd": 0.3069514304102409
+    "mean_rms_diff": 0.17780334634758352,
+    "mean_rms_diff_over_sd": 0.30695143041024076
   },
   "corrected": {
     "sd_ratio_mean": 1.0176582395597373,
@@ -73,5 +76,31 @@
       "mean": 1.0634147455592804,
       "max": 1.3782971323619886
     }
+  },
+  "pressure": {
+    "corrected_gaussian": {
+      "n": 1000,
+      "relerr_median": 0.0548740272600749,
+      "relerr_mean": 0.060917772725185795,
+      "p_sd_mean": 0.031698926816676826
+    },
+    "msm_gaussian": {
+      "n": 1000,
+      "relerr_median": 0.026942198878718106,
+      "relerr_mean": 0.02838537178629098,
+      "p_sd_mean": 0.013791304874624285
+    },
+    "msm_chain_states": {
+      "n": 1000,
+      "relerr_median": 0.02041531660727485,
+      "relerr_mean": 0.020386039287542918,
+      "p_sd_mean": 0.009134704913139008
+    },
+    "logk_err_rms_vs_truth": {
+      "corrected": 0.46296122720975214,
+      "msm": 0.49395064306967157,
+      "global_": 0.4152825906305473
+    },
+    "noise_relerr": 0.0031934869328821354
   }
 }
