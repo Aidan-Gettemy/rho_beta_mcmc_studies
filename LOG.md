@@ -1372,3 +1372,9 @@ Finish stages 1 to 8, write the first paper, then run Stage 9 (paper replication
 - Uncorrected / corrected log-kappa sd ratio to global: 0.82 / 0.99 (t2026), 0.84 / 1.00 (t2027), 0.83 / 0.99 (t2028); next to interfaces 0.77-0.79 -> 0.98-1.00. Mean RMS difference from global 0.17-0.26 -> 0.02-0.03 (about 0.05 global sd). Split halves within 0.01.
 - More informative data than the variance recovery study (sampled data precision 1/3 to 1/2 of Gauss-Newton), yet the correction recovers the moments. The smaller mean difference than in d6_64chains (0.08) comes from the longer chains (26,250 vs 1,000 saved states per chain).
 - In the paper: appendix "Covariance correction on three further data sets" (MSM-with-projection-paper PR #9).
+
+## 2026-12-06 Corrected fields and pressure from the corrected Gaussian (branch `correction-pressure-samples`)
+- `msm_precision_correction.py --n-pressure N`: draws N theta from the corrected Gaussian N(mu, Gamma) (Gamma = V+ Cg V+^T + V0 V0^T), solves for the pressure, and writes `fields_corrected.npz` (corrected and uncorrected log-kappa mean/sd, global mean, truth, pressure mean/sd and relative errors) plus `summary.json["pressure"]` (median relative error ||p_obs - d|| / ||d||, as in the chains; log-kappa RMS error against the truth for corrected, MSM and global).
+- Check of the Gaussian route: the same N draws from the Gaussian fitted to the uncorrected MSM chains, and N actual MSM chain states; their pressure errors should agree.
+- `msm_precision_correction.sbatch` now passes `--n-pressure 1000` (d4 and d6). Smoke test on stand-in prior chains (4 x 800 states, N = 20) runs end to end.
+- Purpose: fill the "MSM + covariance correction" row of the paper's variance recovery results table (log-kappa error, pressure RE) and allow corrected maps in the figures.

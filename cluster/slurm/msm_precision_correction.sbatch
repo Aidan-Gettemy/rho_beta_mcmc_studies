@@ -61,8 +61,8 @@ for c in "${CASES[@]}"; do
     fi
     echo "== $tag: correcting $chains"
     python experiments/msm_precision_correction.py --chains "$chains" --primal-dim "$dim" \
-        --save-every "$every" --burn 50000 --gn-points 8 --ref "$REF" \
+        --save-every "$every" --burn 50000 --gn-points 8 --ref "$REF" --n-pressure 1000 \
         --out reports/msm_precision_correction/${tag}_64chains
 done
 echo "done.  Push back only the small files:"
-echo "  git add reports/msm_precision_correction && git status --short   # no chains.npz"
+echo "  git add reports/msm_precision_correction && git status --short   # no chains.npz (fields_corrected.npz is small: add it)"
