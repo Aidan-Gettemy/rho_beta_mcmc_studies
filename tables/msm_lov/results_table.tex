@@ -1,0 +1,13 @@
+\begin{tabular}{lcccccc}
+\toprule
+Sampler & step $s$ & acc. & it.\ to MPSRF$<1.2$ & sd ratio & $\log\kappa$ error / pCN & pressure RE \\
+\midrule
+Global pCN & 0.041 & 0.25 & 57.8k & 1.00 (1.00) & 1.00 & 0.0205 \\
+MSM & 0.051 & 0.25 & 43.4k & 0.83 (0.75) & 1.19 & 0.0204 \\
+Whitened & 0.041 & 0.25 & 52.0k & 0.90 (0.86) & 1.10 & 0.0204 \\
+Whitened and augmented & 0.041 & 0.26 & 54.1k & 1.01 (1.01) & 0.98 & 0.0205 \\
+Dual grid mixture & 0.051/0.051 & 0.25/0.24 & 38.0k & 0.87 (0.87) & 1.04 & 0.0203 \\
+Dual grid alternating & 0.051/0.051 & 0.25/0.25 & 47.3k & 0.88 (0.88) & 1.02 & 0.0204 \\
+Correction & \multicolumn{3}{c}{as MSM} & 1.02 (1.06) & 1.11 & -- \\
+\bottomrule
+\end{tabular}
