@@ -1,0 +1,146 @@
+{
+ "rows": [
+  {
+   "key": "global",
+   "folder": "exp1_global_s50",
+   "step": [
+    0.040923964232206345
+   ],
+   "acceptance": [
+    0.25395329861111116
+   ],
+   "mpsrf64_entry": "theta",
+   "mpsrf64_dim": 64,
+   "iters_mpsrf64": 57818.0,
+   "iters_mpsrf58": 56149.0,
+   "sd_ratio": 1.0,
+   "sd_ratio_interface": 1.0,
+   "sd_ratio_centre": 1.0,
+   "logk_err_rms": 0.4164156098532989,
+   "logk_err_ratio": 1.0,
+   "pressure_relerr": 0.020474666729569435
+  },
+  {
+   "key": "msm",
+   "folder": "exp2_primal_raw_s50",
+   "step": [
+    0.05133501812815666
+   ],
+   "acceptance": [
+    0.25281145833333335
+   ],
+   "mpsrf64_entry": "c_local64",
+   "mpsrf64_dim": 64,
+   "iters_mpsrf64": 43404.0,
+   "iters_mpsrf58": 37242.0,
+   "sd_ratio": 0.8292220655615874,
+   "sd_ratio_interface": 0.7545136690900545,
+   "sd_ratio_centre": 0.9206660598428791,
+   "logk_err_rms": 0.49615941808474207,
+   "logk_err_ratio": 1.1915005257836913,
+   "pressure_relerr": 0.020394396036863327
+  },
+  {
+   "key": "w3a",
+   "folder": "exp3a_primal_pinv_s50",
+   "step": [
+    0.040923964232206345
+   ],
+   "acceptance": [
+    0.25348489583333333
+   ],
+   "mpsrf64_entry": "c_local64",
+   "mpsrf64_dim": 64,
+   "iters_mpsrf64": 51955.0,
+   "iters_mpsrf58": 45177.0,
+   "sd_ratio": 0.8957415185127939,
+   "sd_ratio_interface": 0.8619991112433398,
+   "sd_ratio_centre": 0.935139728146874,
+   "logk_err_rms": 0.4573719713447155,
+   "logk_err_ratio": 1.0983545297589716,
+   "pressure_relerr": 0.020443938672542572
+  },
+  {
+   "key": "w3b",
+   "folder": "exp3b_primal_aug_s50",
+   "step": [
+    0.040923964232206345
+   ],
+   "acceptance": [
+    0.2624383680555556
+   ],
+   "mpsrf64_entry": "theta",
+   "mpsrf64_dim": 64,
+   "iters_mpsrf64": 54083.0,
+   "iters_mpsrf58": 51246.0,
+   "sd_ratio": 1.0104901890578208,
+   "sd_ratio_interface": 1.0121556486198264,
+   "sd_ratio_centre": 1.0108335724294677,
+   "logk_err_rms": 0.4089095687345027,
+   "logk_err_ratio": 0.9819746403804589,
+   "pressure_relerr": 0.020518029108643532
+  },
+  {
+   "key": "d4b",
+   "folder": "exp4b_mixture_innovation",
+   "step": [
+    0.05133501812815666,
+    0.05133501812815666
+   ],
+   "acceptance": [
+    0.24871583056500282,
+    0.2448369755411519
+   ],
+   "mpsrf64_entry": "theta",
+   "mpsrf64_dim": 64,
+   "iters_mpsrf64": 38004.0,
+   "iters_mpsrf58": 37303.0,
+   "sd_ratio": 0.8748243941425478,
+   "sd_ratio_interface": 0.8679852326596198,
+   "sd_ratio_centre": 0.8573646043855365,
+   "logk_err_rms": 0.43143374051695815,
+   "logk_err_ratio": 1.0360652442134675,
+   "pressure_relerr": 0.020337680354714394
+  },
+  {
+   "key": "d6a",
+   "folder": "exp6a_alt_L1",
+   "step": [
+    0.05133501812815666,
+    0.05133501812815666
+   ],
+   "acceptance": [
+    0.25401631944444447,
+    0.24624548611111116
+   ],
+   "mpsrf64_entry": "theta",
+   "mpsrf64_dim": 64,
+   "iters_mpsrf64": 47267.0,
+   "iters_mpsrf58": 37069.0,
+   "sd_ratio": 0.8826478861502753,
+   "sd_ratio_interface": 0.882781106127641,
+   "sd_ratio_centre": 0.859567471017587,
+   "logk_err_rms": 0.425442587904811,
+   "logk_err_ratio": 1.02167780899158,
+   "pressure_relerr": 0.020398249849677086
+  },
+  {
+   "key": "corr",
+   "source": "/home/claude/rho_beta_mcmc_studies/reports/msm_precision_correction/d4_64chains/summary.json",
+   "sd_ratio": 1.0175494099191593,
+   "sd_ratio_interface": 1.063254873247149,
+   "sd_ratio_centre": 0.972031617643203,
+   "logk_err_rms": 0.46296122720975214,
+   "logk_err_ratio": 1.1117768312596423,
+   "pressure_relerr": 0.0548740272600749,
+   "pressure_check": {
+    "msm_chain_states": 0.02041531660727485,
+    "msm_gaussian": 0.026942198878718106
+   },
+   "note": "covariance correction of the first-pass MSM chains (4 local modes, burn 50k); iterations, step size and acceptance are those of MSM; pressure RE from 1,000 draws of the corrected Gaussian"
+  }
+ ],
+ "interface_band": "cells adjacent to an interface",
+ "centre_band": "2x2 central cells of each block",
+ "mpsrf_note": "iterations to MPSRF < 1.2 in the full 64-dimensional state of each sampler: global theta for\npCN, 3b, 4b, 6a (theta has full rank there); the 64 local coefficients c for MSM and 3a (their theta lies in a\n58-dimensional subspace, where the 64-dimensional MPSRF of theta is undefined). The 58-dimensional common-range\nvalues are written alongside for the appendix."
+}

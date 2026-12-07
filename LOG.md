@@ -1378,3 +1378,9 @@ Finish stages 1 to 8, write the first paper, then run Stage 9 (paper replication
 - Check of the Gaussian route: the same N draws from the Gaussian fitted to the uncorrected MSM chains, and N actual MSM chain states; their pressure errors should agree.
 - `msm_precision_correction.sbatch` now passes `--n-pressure 1000` (d4 and d6). Smoke test on stand-in prior chains (4 x 800 states, N = 20) runs end to end.
 - Purpose: fill the "MSM + covariance correction" row of the paper's variance recovery results table (log-kappa error, pressure RE) and allow corrected maps in the figures.
+
+## 2026-12-06 Paper figures and results table for the variance recovery study
+- `experiments/make_lov_paper_figures.py` -> `figures/msm_lov/s1_{mean_maps,sd_maps,band_bars}.{png,pdf}`, `tables/msm_lov/{results.json,results_table.tex,appendix_correction_table.tex}`. Runs: round-2 reruns (`*_s50`, 10,000 field samples) of global pCN, MSM (4 modes), Whitened (3a), Whitened and augmented (3b), Dual grid mixture (4b), Dual grid alternating (6a); Correction = 4-mode correction fields (`d4_64chains/fields_corrected.npz`).
+- MPSRF: iterations to < 1.2 in each sampler's 64-dim state (theta for pCN, 3b, 4b, 6a; local c for MSM and 3a, whose theta is rank 58). 64-dim vs 58-dim common range: 57.8k/56.1k, 43.4k/37.2k, 52.0k/-, 54.1k/51.2k, 38.0k/37.3k, 47.3k/37.1k. MSM 6 modes: 58.2k on its 96 local c, 45.2k on theta.
+- Pressure from the corrected Gaussian is not comparable with chain-state pressures: the same route on the uncorrected MSM gives median RE 0.0269 against 0.0204 from its chain states (d6: 0.0270 vs 0.0202); corrected 0.0549 (d4), 0.0282 (d6). Dropped from the main table (moments only).
+- log-kappa error vs truth / pCN: Correction 1.11 (4 modes), 0.93 (6 modes); MSM 1.19.
