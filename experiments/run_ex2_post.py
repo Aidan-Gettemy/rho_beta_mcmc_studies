@@ -113,7 +113,7 @@ def main(argv=None):
     name = man["arm"]
     G = X.GlobalSetup()
     arm = X.Arm(name, G)
-    data = X.Ex2Data(G, man["eps"], man["data_seed"])
+    data = X.Ex2Data(G, man["eps"], man["data_seed"], man.get("lik_scale", 1.0))
     Z, n, se = load_all(a.dir, a.n_iter)
     m = Z["relerr"].shape[0]
     tail = a.tail_start
@@ -165,6 +165,9 @@ def main(argv=None):
                               q95=q[4], chain_median_min=float(np.median(rt, 1).min()),
                               chain_median_max=float(np.median(rt, 1).max()),
                               relerr_at_truth=float(data.relerr_truth), eps=data.eps)
+    # median over chains of the relative error at log-spaced iterations (for the overlaid comparison figure)
+    med_its = np.unique(np.clip(np.round(np.logspace(0, np.log10(n), 800)).astype(int) - 1, 0, n - 1))
+    med_rel = np.median(rel[:, med_its], 0)
     edges = np.linspace(np.percentile(rt, 0.1), np.percentile(rt, 99.9), 81)
     hist_counts = np.histogram(rt.ravel(), edges, density=True)[0]
 
@@ -177,7 +180,8 @@ def main(argv=None):
         mp["native"] = mpsrf_entry(Z["c"], se, "native", fdir, curves)
         mp["range"] = mpsrf_entry(th @ arm.basis.V_plus, se, "range", fdir, curves)
     res["mpsrf"], res["mpsrf_method"] = mp, mpsrf_method(se)
-    np.savez_compressed(os.path.join(fdir, "curves.npz"), relerr_edges=edges, relerr_density=hist_counts, **curves)
+    np.savez_compressed(os.path.join(fdir, "curves.npz"), relerr_edges=edges, relerr_density=hist_counts,
+                        relerr_median_its=med_its + 1, relerr_median=med_rel, **curves)
 
     # ---- 4. theta traces (global coordinates)
     kc = min(a.trace_chains, m)

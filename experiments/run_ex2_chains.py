@@ -32,7 +32,7 @@ _G = {}
 def _init(a):
     G = X.GlobalSetup()
     _G["G"], _G["arm"] = G, X.Arm(a.arm, G)
-    _G["data"] = X.Ex2Data(G, a.eps, a.data_seed)
+    _G["data"] = X.Ex2Data(G, a.eps, a.data_seed, a.lik_scale)
     _G["a"] = a
 
 
@@ -63,6 +63,8 @@ def main(argv=None):
     ap.add_argument("--s0", type=float, default=None, help="initial warm-up step (default: the arm's)")
     ap.add_argument("--s-min", type=float, default=1e-4)
     ap.add_argument("--eps", type=float, default=X.EPS)
+    ap.add_argument("--lik-scale", type=float, default=1.0,
+                    help="multiplies the likelihood precision 1/(eps^2 ||d||^2); the data are unchanged")
     ap.add_argument("--data-seed", type=int, default=X.SEED)
     ap.add_argument("--seed0", type=int, default=7)
     ap.add_argument("--workers", type=int, default=None)
@@ -74,6 +76,8 @@ def main(argv=None):
                  eps=a.eps, data_seed=a.data_seed, seed0=a.seed0, s_min=a.s_min,
                  s0=a.s0 if a.s0 is not None else X.ARMS[a.arm]["s0"],
                  problem=dict(n=X.N_GRID, ell=list(X.ELL), r=X.R, nq=X.NQ, local_dim=X.LOCAL_DIM.get(X.ARMS[a.arm]["blocks"])))
+    if a.lik_scale != 1.0:          # only recorded when used, so manifests of earlier runs still match
+        ident["lik_scale"] = a.lik_scale
     mpath = os.path.join(a.out, "manifest.json")
     if os.path.exists(mpath):
         old = json.load(open(mpath))
