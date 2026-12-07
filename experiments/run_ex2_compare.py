@@ -62,6 +62,20 @@ def main(argv=None):
     ax.set_xlabel("relative error (tail)"); ax.set_ylabel("density"); ax.legend(fontsize=8)
     fig.tight_layout(); fig.savefig(os.path.join(out, "relerr_all.png"), dpi=130); plt.close(fig)
 
+    # relative error against iteration: median over chains, all arms overlaid (runs post-processed after 2026-12-07)
+    have = [k for k in arms if "relerr_median" in C[k]]
+    if have:
+        fig, ax = plt.subplots(figsize=(7.5, 4.4))
+        for i, k in enumerate(arms):
+            if k in have:
+                ax.plot(C[k]["relerr_median_its"], C[k]["relerr_median"], color=f"C{i}", lw=1.2,
+                        label=X.ARMS[k]["label"])
+        ax.axhline(P[arms[0]]["relerr_tail"]["eps"], color="k", ls="--", lw=.8, label="eps (noise level)")
+        ax.set_xscale("log"); ax.set_yscale("log")
+        ax.set_xlabel("iteration (forward solves per chain)"); ax.set_ylabel("relative error, median over chains")
+        ax.legend(fontsize=7); fig.tight_layout()
+        fig.savefig(os.path.join(out, "relerr_median_all.png"), dpi=130); plt.close(fig)
+
     # fields
     cols = [("logk_mean", "log kappa mean"), ("logk_sd", "log kappa sd"), ("p_mean", "pressure mean"),
             ("p_sd", "pressure sd")]

@@ -62,7 +62,14 @@ ARMS = {
     "m4_1": dict(field="proj",   blocks=4, scan="coord",     target=0.50, s0=0.5, label="MSM 4x4, one coefficient at a time"),
     "m2_s": dict(field="proj",   blocks=2, scan="subdomain", target=0.50, s0=0.3, label="MSM 2x2, one subdomain at a time"),
     "m4_s": dict(field="proj",   blocks=4, scan="subdomain", target=0.50, s0=0.3, label="MSM 4x4, one subdomain at a time"),
+    # global pCN in blocks of consecutive theta (eigenvalue order), cycled; block = the MSM local dimension
+    # (16 for 2x2, 4 for 4x4), the global counterpart of the one-subdomain-at-a-time arms (added 2026-12-07)
+    "gb16": dict(field="global", blocks=1, scan="block", bsize=16, target=0.50, s0=0.3,
+                 label="global pCN, 16 theta at a time"),
+    "gb4":  dict(field="global", blocks=1, scan="block", bsize=4,  target=0.50, s0=0.3,
+                 label="global pCN, 4 theta at a time"),
 }
+ARMS_ORIGINAL = ["ga", "g1", "m2_a", "m4_a", "m2_1", "m4_1", "m2_s", "m4_s"]
 
 
 # ===================================================================== problem
@@ -128,8 +135,9 @@ class MsmBasis:
 
 
 class Ex2Data:
-    def __init__(self, G, eps=EPS, seed=SEED):
-        self.G, self.eps, self.seed = G, eps, seed
+    def __init__(self, G, eps=EPS, seed=SEED, lik_scale=1.0):
+        # lik_scale multiplies the likelihood precision w; the data (truth, noise) do not change with it.
+        self.G, self.eps, self.seed, self.lik_scale = G, eps, seed, float(lik_scale)
         rng = np.random.default_rng(seed)
         self.theta_true = rng.standard_normal(G.r)
         self.idx = np.flatnonzero(G.phys.obs_mask)
@@ -141,7 +149,7 @@ class Ex2Data:
         self.sigma_p = eps * float(np.linalg.norm(clean)) / np.sqrt(self.n_obs)
         self.d = clean + self.sigma_p * xi
         self.dnorm = float(np.linalg.norm(self.d))
-        self.w = 1.0 / (eps ** 2 * self.dnorm ** 2)
+        self.w = self.lik_scale / (eps ** 2 * self.dnorm ** 2)
         r2 = float(np.sum((self.d - clean) ** 2))
         self.relerr_truth = np.sqrt(r2) / self.dnorm
         self.phi_truth = 0.5 * self.w * r2
@@ -154,7 +162,7 @@ class Ex2Data:
 
     def summary(self):
         return dict(n=self.G.n, ell=list(self.G.ell), r=self.G.r, nq=self.G.nq, kle_energy=self.G.energy,
-                    n_obs=self.n_obs, eps=self.eps, seed=self.seed, sigma_p=float(self.sigma_p),
+                    n_obs=self.n_obs, eps=self.eps, seed=self.seed, lik_scale=self.lik_scale, sigma_p=float(self.sigma_p),
                     likelihood_weight=float(self.w), data_norm=self.dnorm,
                     relerr_at_truth=float(self.relerr_truth), phi_at_truth=float(self.phi_truth))
 
@@ -166,8 +174,15 @@ class Arm:
         self.name, self.spec, self.G = name, ARMS[name], G
         if self.spec["field"] == "global":
             self.basis, self.d = None, G.r
-            self.groups = ([np.arange(G.r)] if self.spec["scan"] == "all"
-                           else [np.array([j]) for j in range(G.r)])
+            if self.spec["scan"] == "all":
+                self.groups = [np.arange(G.r)]
+            elif self.spec["scan"] == "coord":
+                self.groups = [np.array([j]) for j in range(G.r)]
+            elif self.spec["scan"] == "block":           # consecutive blocks of theta, eigenvalue order
+                bs = self.spec["bsize"]
+                self.groups = [np.arange(j, min(j + bs, G.r)) for j in range(0, G.r, bs)]
+            else:
+                raise ValueError(self.spec["scan"])
         else:
             b = self.spec["blocks"]
             self.basis = basis if basis is not None else MsmBasis(G, b, LOCAL_DIM[b])

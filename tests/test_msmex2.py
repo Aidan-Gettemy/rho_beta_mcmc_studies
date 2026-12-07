@@ -62,6 +62,9 @@ def test_scan_groups():
     assert a.ng == 16 and all(len(g) == 4 for g in a.groups)
     assert [int(g[0]) for g in X.Arm("m2_1", G).groups] == list(range(64))   # subdomain-major, eigen order inside
     assert np.array_equal(X.Arm("m2_s", G).groups[1], np.arange(16, 32))
+    for name, bs in (("gb16", 16), ("gb4", 4)):                                  # global blocks, eigenvalue order
+        a = X.Arm(name, G)
+        assert a.ng == 64 // bs and all(np.array_equal(g, np.arange(i * bs, (i + 1) * bs)) for i, g in enumerate(a.groups))
 
 
 def test_frozen_step():

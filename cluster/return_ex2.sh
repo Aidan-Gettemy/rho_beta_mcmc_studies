@@ -20,13 +20,13 @@ add() {
     if (( dry )); then echo "would add $1"; else git add --sparse -f -- "$1"; fi
     added=$((added+1))
 }
-for d in prerun compare; do
+for d in prerun compare; do   # the _p2 study has no prerun/ (reported as missing; harmless)
     if [[ -d "$root/$d" ]]; then while IFS= read -r f; do add "$f"; done < <(find "$root/$d" -type f | sort)
     else echo "MISSING $root/$d"; missing=$((missing+1)); fi
 done
-for arm in ga g1 m2_a m4_a m2_1 m4_1 m2_s m4_s; do
+for arm in ga g1 m2_a m4_a m2_1 m4_1 m2_s m4_s gb16 gb4; do
     d="$root/$arm"
-    [[ -d "$d" ]] || { echo "MISSING arm folder $d"; missing=$((missing+1)); continue; }
+    [[ -d "$d" ]] || { echo "MISSING arm folder $d (gb16 / gb4 exist only after 2026-12-07)"; missing=$((missing+1)); continue; }
     for f in manifest.json beta.json summary.json; do
         if [[ -f "$d/$f" ]]; then add "$d/$f"; else echo "MISSING $d/$f"; missing=$((missing+1)); fi
     done
