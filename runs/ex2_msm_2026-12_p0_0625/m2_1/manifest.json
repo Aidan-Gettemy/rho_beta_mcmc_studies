@@ -1,0 +1,30 @@
+{
+ "arm": "m2_1",
+ "spec": {
+  "field": "proj",
+  "blocks": 2,
+  "scan": "coord",
+  "target": 0.5,
+  "s0": 0.5,
+  "label": "MSM 2x2, one coefficient at a time"
+ },
+ "chains": 64,
+ "n_warm": 20000,
+ "save_every": 50,
+ "eps": 0.001,
+ "data_seed": 2029,
+ "seed0": 7,
+ "s_min": 0.0001,
+ "s0": 0.5,
+ "problem": {
+  "n": 32,
+  "ell": [
+   0.2,
+   0.06
+  ],
+  "r": 64,
+  "nq": 48,
+  "local_dim": 16
+ },
+ "lik_scale": 0.0625
+}

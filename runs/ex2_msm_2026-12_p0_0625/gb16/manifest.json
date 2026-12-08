@@ -1,0 +1,31 @@
+{
+ "arm": "gb16",
+ "spec": {
+  "field": "global",
+  "blocks": 1,
+  "scan": "block",
+  "bsize": 16,
+  "target": 0.5,
+  "s0": 0.3,
+  "label": "global pCN, 16 theta at a time"
+ },
+ "chains": 64,
+ "n_warm": 20000,
+ "save_every": 50,
+ "eps": 0.001,
+ "data_seed": 2029,
+ "seed0": 7,
+ "s_min": 0.0001,
+ "s0": 0.3,
+ "problem": {
+  "n": 32,
+  "ell": [
+   0.2,
+   0.06
+  ],
+  "r": 64,
+  "nq": 48,
+  "local_dim": null
+ },
+ "lik_scale": 0.0625
+}

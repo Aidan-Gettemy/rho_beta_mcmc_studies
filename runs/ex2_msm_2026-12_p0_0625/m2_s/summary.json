@@ -1,0 +1,63 @@
+{
+ "runs": [
+  {
+   "n_iter": 500000,
+   "it_start": 0,
+   "wall_sec": 143.88826441764832,
+   "sec_per_chain": 139.16161100193858,
+   "workers": 64,
+   "argv": [
+    "--arm",
+    "m2_s",
+    "--chains",
+    "64",
+    "--workers",
+    "64",
+    "--n-warm",
+    "20000",
+    "--n-iter",
+    "500000",
+    "--seg-len",
+    "20000",
+    "--save-every",
+    "50",
+    "--seed0",
+    "7",
+    "--eps",
+    "0.001",
+    "--data-seed",
+    "2029",
+    "--s-min",
+    "1e-4",
+    "--lik-scale",
+    "0.0625",
+    "--out",
+    "runs/ex2_msm_2026-12_p0_0625/m2_s"
+   ]
+  }
+ ],
+ "arm": "m2_s",
+ "label": "MSM 2x2, one subdomain at a time",
+ "beta": 0.08511021300004579,
+ "n_iter": 500000,
+ "data": {
+  "n": 32,
+  "ell": [
+   0.2,
+   0.06
+  ],
+  "r": 64,
+  "nq": 48,
+  "kle_energy": 0.9779794701467514,
+  "n_obs": 512,
+  "eps": 0.001,
+  "seed": 2029,
+  "lik_scale": 0.0625,
+  "sigma_p": 0.0006326960880453172,
+  "likelihood_weight": 304.9390107493406,
+  "data_norm": 14.316389816110638,
+  "relerr_at_truth": 0.0009998558082795386,
+  "phi_at_truth": 0.031240988667197794
+ },
+ "rank": 57
+}

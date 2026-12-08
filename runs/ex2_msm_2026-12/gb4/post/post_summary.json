@@ -1,0 +1,88 @@
+{
+ "arm": "gb4",
+ "label": "global pCN, 4 theta at a time",
+ "chains": 64,
+ "n_iter": 1000000,
+ "save_every": 50,
+ "tail_start": 10000,
+ "beta": 0.07996703437266091,
+ "target_ar": 0.5,
+ "data": {
+  "n": 32,
+  "ell": [
+   0.2,
+   0.06
+  ],
+  "r": 64,
+  "nq": 48,
+  "kle_energy": 0.9779794701467514,
+  "n_obs": 512,
+  "eps": 0.001,
+  "seed": 2029,
+  "lik_scale": 1.0,
+  "sigma_p": 0.0006326960880453172,
+  "likelihood_weight": 4879.024171989449,
+  "data_norm": 14.316389816110638,
+  "relerr_at_truth": 0.0009998558082795386,
+  "phi_at_truth": 0.4998558186751647
+ },
+ "rank_BBt": null,
+ "acceptance": {
+  "mean": 0.516338484375,
+  "chain_min": 0.498138,
+  "chain_max": 0.528791,
+  "block_sd": 0.0285280501800926,
+  "group_min": 0.02933825,
+  "group_max": 0.91087775,
+  "per_group": [
+   0.267417,
+   0.02933825,
+   0.2373165,
+   0.13639475,
+   0.26033725,
+   0.460303,
+   0.44105175,
+   0.37221675,
+   0.5692565,
+   0.70553,
+   0.75697625,
+   0.6868125,
+   0.73483575,
+   0.83311175,
+   0.85964,
+   0.91087775
+  ]
+ },
+ "relerr_tail": {
+  "mean": 0.006696910073597047,
+  "sd": 0.000670047092325471,
+  "q05": 0.005635496694594622,
+  "q25": 0.0062371836975216866,
+  "median": 0.0066753344144672155,
+  "q75": 0.007131279446184635,
+  "q95": 0.007830033078789711,
+  "chain_median_min": 0.00657667824998498,
+  "chain_median_max": 0.0069626737385988235,
+  "relerr_at_truth": 0.0009998558082795386,
+  "eps": 0.001
+ },
+ "mpsrf": {
+  "native": {
+   "dim": 64,
+   "n_samples": 20000,
+   "mpsrf_final": 1.2665714132324621,
+   "psrf_max_final": 1.2107161489194027,
+   "first_below_iteration": null,
+   "stays_below_from_iteration": null
+  }
+ },
+ "mpsrf_method": "MPSRF/PSRF in the group's MATLAB convention (brho/mpsrf.py, computeMPSRFcurve). Samples: the chain state saved every 50 iterations (before that iteration's proposal), from iteration 0 of the production run (after the warm-up; no burn-in removed). The window starts at the first saved sample and GROWS to the end; it uses every 2nd saved sample; curve points are log-spaced (150 points, brho.mpsrf.log_ks) and none is ignored. For each window, with m chains and n samples per chain: W = mean within-chain covariance (divisor n-1), B/n = covariance of the chain means (divisor m-1), MPSRF = sqrt((n-1)/n + (m+1)/m lambda_max(W^-1 B/n)); PSRF_i = sqrt(V_ii/W_ii), V = (n-1)/n W + (m+1)/m B/n, reported PSRF = max_i PSRF_i. Not split-chain. x axis = iteration of the last sample in the window = forward solves per chain. Reported: final value, first iteration below 1.2 (linear interpolation) and the iteration from which the curve stays below 1.2 (first point after the last one at or above it). Coordinates: 'native' = the sampler's state (global theta, 64, for ga/g1; local coefficients c, 64, for the MSM arms); 'range' = V_+^T theta, theta = B c, for the MSM arms (rank of B B^T: 57 for 2x2, 51 for 4x4), because theta itself lives in that subspace and its W is singular.",
+ "fields": {
+  "n_samples": 126720,
+  "stride": 500,
+  "logk_mean_rmse_vs_truth": 0.6271958239194058,
+  "logk_sd_mean": 0.6301307432208614,
+  "p_sd_mean": 0.0037290970512286635,
+  "p_mean_rmse_vs_truth": 0.0017001927390884735
+ }
+}
