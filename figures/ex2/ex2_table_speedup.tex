@@ -1,0 +1,12 @@
+\begin{tabular}{lccc}
+\toprule
+Matched updates (global / MSM iterations) & $\sigma_R=\epsilon$ & $\sigma_R=2\epsilon$ & $\sigma_R=4\epsilon$ \\
+\midrule
+4 at a time: $4\times4$ subdomain vs global blocks of 4 & $\geq$2.96 & 4.35 & 6.30 \\
+16 at a time: $2\times2$ subdomain vs global blocks of 16 & 0.84 & 1.23 & 1.11 \\
+all at once, MSM $4\times4$ & 1.12 & 1.52 & 1.23 \\
+all at once, MSM $2\times2$ & 1.12 & 1.17 & 1.05 \\
+one coefficient, MSM $4\times4$ & 1.84 & 1.54 & 3.24 \\
+one coefficient, MSM $2\times2$ & $\leq$0.87 & 0.61 & 0.88 \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,18 @@
+\begin{tabular}{llcccc}
+\toprule
+Sampler & update & $\beta$ & acceptance (target) & iterations to MPSRF $<1.2$ & relative error ($\times10^{-3}$) \\
+\midrule
+Global pCN & all at once & 0.0342 & 25.5\% (25\%) & 109k & 11.80 [9.81, 13.98] \\
+ & blocks of 16 & 0.0680 & 50.2\% (50\%) & 166k & 11.80 [9.80, 13.98] \\
+ & blocks of 4 & 0.1615 & 51.0\% (50\%) & 427k & 11.81 [9.80, 13.98] \\
+ & one coefficient & 0.4981 & 51.3\% (50\%) & 1.15M & 11.79 [9.79, 13.97] \\
+\midrule
+MSM $2\times2$ & all at once & 0.0353 & 25.7\% (25\%) & 93k & 12.07 [10.13, 14.21] \\
+ & one subdomain (16) & 0.0427 & 50.4\% (50\%) & 134k & 12.07 [10.12, 14.22] \\
+ & one coefficient & 0.5038 & 50.7\% (50\%) & 1.88M & 12.08 [10.13, 14.22] \\
+\midrule
+MSM $4\times4$ & all at once & 0.0402 & 25.5\% (25\%) & 72k & 11.96 [10.02, 14.11] \\
+ & one subdomain (4) & 0.1223 & 50.3\% (50\%) & 98k & 11.96 [10.02, 14.11] \\
+ & one coefficient & 0.4906 & 50.5\% (50\%) & 744k & 11.96 [10.02, 14.11] \\
+\bottomrule
+\end{tabular}
