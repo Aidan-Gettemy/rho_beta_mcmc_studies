@@ -15,6 +15,7 @@ A.9 (covariance correction; runs/msm_local_kle_2026-11/dd_end/l0.1/p/c_t<seed>/p
 
 A.10 grid study (runs/grid_arms_2026-11)
   a10_grid_reference.png   reference log-permeability and pressure on the 64x64 grid
+  a10_grid_posteriors.png  posterior mean and sd of log-kappa on the three grids (same 128 observations)
   a10_grid_table.tex       settings-independent results table with the cost per 1,000 iterations
 A.10 smoothing study (runs/paper_msm_2026-11)
   a10_smooth_reference.png reference log-permeability and pressure (16x16)
@@ -179,6 +180,21 @@ def a10_grid(out):
     f = np.load(os.path.join(G, "arm2_fixed_n64", "post", "fields.npz"))
     two_panel_reference(out, "a10_grid_reference", f["logk_true"], f["p_true"], 64,
                         lim([f["logk_true"]], sym=True), lim([f["p_true"]]))
+    # posterior mean and sd of log-kappa on the three grids (same 128 observations), one colour bar per row
+    Fg = {n: np.load(os.path.join(G, f"arm2_fixed_n{n}", "post", "fields.npz")) for n in (16, 32, 64)}
+    ml = lim([Fg[n]["run_logk_mean"] for n in Fg] + [f["logk_true"]], sym=True)
+    sl = lim([Fg[n]["run_logk_sd"] for n in Fg])
+    fig = plt.figure(figsize=(7.4, 5.0))
+    gs = fig.add_gridspec(2, 4, width_ratios=[1, 1, 1, 0.06], wspace=0.20, hspace=0.22)
+    for j, n in enumerate(Fg):
+        ax = fig.add_subplot(gs[0, j]); c1 = cplot(ax, Fg[n]["run_logk_mean"], *ml, n)
+        ax.set_title(rf"${n}\times{n}$ ({n * 0.2:.1f} cells per $\ell$)", fontsize=TICK); ax.set_xticklabels([])
+        ax2 = fig.add_subplot(gs[1, j]); c2 = cplot(ax2, Fg[n]["run_logk_sd"], *sl, n)
+        if j: ax.set_yticklabels([]); ax2.set_yticklabels([])
+        else: ax.set_ylabel("mean", fontsize=LAB); ax2.set_ylabel("sd", fontsize=LAB)
+    cbar(fig, c1, fig.add_subplot(gs[0, 3]), r"mean $\log\kappa$")
+    cbar(fig, c2, fig.add_subplot(gs[1, 3]), r"sd of $\log\kappa$")
+    save(fig, out, "a10_grid_posteriors")
     T = {(r["arm"], r["n"]): r for r in json.load(open(os.path.join(G, "compare", "table.json")))}
     lines = []
     for arm in ("arm2_fixed", "arm1_check"):
