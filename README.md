@@ -188,6 +188,12 @@ make all       # the production 2D pipeline on one machine
 On a cluster, each experiment splits into a setup step, parallel chains and a collect step, submitted as
 SLURM jobs. See `cluster/README.md` and `cluster/CHEATSHEET.md`.
 
+## Paper figures
+
+Every figure of the beta-rho paper is rebuilt by `python reports/paper_figures/make_all.py`; see
+[paper_figures/README.md](paper_figures/README.md) for the figure-by-figure map, the shared style and the one
+cluster step (`reports/paper_figures/extract_cluster.py`) for figures whose chains are not in the repo.
+
 ## Repository map
 
 ```
