@@ -33,19 +33,42 @@ import json
 import os
 import sys
 
+# Self-contained: needs only the brho package (no reports/_common.py). Cap BLAS threads before NumPy loads
+# (unset, OpenBLAS starts one thread per core and can fail on a login node's memory limit).
+for _v in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "NUMEXPR_NUM_THREADS", "NUMBA_NUM_THREADS"):
+    os.environ.setdefault(_v, "4")
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.dirname(HERE))          # reports/ (for _common and the report modules)
-import _common  # noqa: E402,F401  (first: caps BLAS threads before NumPy loads)
+REPO = os.path.dirname(os.path.dirname(HERE))
+for _p in (HERE, REPO):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 import paper_style as S  # noqa: E402
 import numpy as np  # noqa: E402
 
-from _common import io, C, load_problem  # noqa: E402
+from brho import config as C, io  # noqa: E402
+from brho.problem import Problem  # noqa: E402
+from brho.truth import Synthetic  # noqa: E402
 from brho import diagnostics as D  # noqa: E402
 from brho import plotting as P  # noqa: E402
 from brho.curve import BetaCurve  # noqa: E402
 from brho.beta_upgrade import constant_coords, level_swap, summarize  # noqa: E402
 
 ALL = ("ppc", "posteriors", "field_e1", "field_e4", "beta_upgrade", "e1_plane", "joint")
+
+
+def load_problem(exp):
+    """The Problem exactly as the run saw it (same as reports/_common.load_problem)."""
+    man = io.read_manifest(exp)
+    pc = C.from_dict(C.ProblemConfig, man["configs"]["ProblemConfig"])
+    d = io.results_dir(exp)
+    if os.path.exists(os.path.join(d, "kle.npz")):
+        return Problem(pc, frozen=d), man
+    prob = Problem(pc)
+    saved = Synthetic.load(os.path.join(d, "truth.npz"))
+    rel = abs(saved.keff_obs / prob.syn.keff_obs - 1)
+    assert rel < 1e-9, f"truth mismatch ({rel:.1e}): manifest and data disagree"
+    prob.syn = saved
+    return prob, man
 
 
 def with_root(root, fn):
@@ -166,21 +189,70 @@ def e1_plane(exp):                                             # as report_e1.py
 
 
 # ------------------------------------------------------------------ joint (both)
+# Same loaders, resampling and summaries as reports/plot_rho_beta_joint.py (copied so this script stands alone).
+def joint_e1(exp, stride):
+    """Pooled post-burn-in (rho, log beta) from E1's per-iteration traces."""
+    man = io.read_manifest(exp)
+    cfg = C.from_dict(C.NaiveConfig, man["configs"]["NaiveConfig"])
+    RH, LB, L = [], [], None
+    for p in chains_or_die(exp):
+        with np.load(p) as z:
+            n = int(z["it"])
+            L = n if L is None else min(L, n)
+            RH.append(np.asarray(z["rho"][:n], float)); LB.append(np.asarray(z["logbeta"][:n], float))
+    nb = min(int(cfg.n_burn), L - 1)
+    return (np.concatenate([x[nb:L:stride] for x in RH]), np.concatenate([x[nb:L:stride] for x in LB]))
+
+
+def joint_e4(exp, seed):
+    """Curve-sampler samples expanded by the level split (weighted), and the curve band."""
+    prob, man = load_problem(exp)
+    syn, kle, r = prob.syn, prob.kle, prob.r
+    curve = BetaCurve.load(os.path.join(io.results_dir(exp), "curve.npz"))
+    TH, RH, BH = [], [], []
+    for p in chains_or_die(exp):
+        with np.load(p) as z:
+            rho = z["kept_rho"].ravel()
+            RH.append(rho); TH.append(z["kept_theta"].reshape(len(rho), r)); BH.append(z["kept_beta"].ravel())
+    theta, rho, beta_h = np.concatenate(TH), np.concatenate(RH), np.concatenate(BH)
+    m = np.log(beta_h)
+    s = np.sqrt(np.array([curve.log_scatter(x) for x in rho]) ** 2 + syn.sigma_e ** 2)
+    c, _ = constant_coords(kle.T)
+    up = level_swap(theta, rho, c, m, s, np.random.default_rng(seed), return_theta=False)
+    grid = np.linspace(max(rho.min() * 0.8, curve.rhos.min()), min(rho.max() * 1.2, curve.rho_max), 200)
+    band_m = np.log(curve.beta_bar(grid, syn.keff_obs))
+    band_s = np.sqrt(np.array([curve.log_scatter(x) for x in grid]) ** 2 + syn.sigma_e ** 2)
+    return rho, up["lb"], up["w"], (grid, band_m, band_s), syn.rho_true, syn.beta_true
+
+
+def resample(x, y, w, n, rng):
+    if w is None:
+        idx = rng.choice(len(x), size=min(n, len(x)), replace=False)
+    else:
+        idx = rng.choice(len(x), size=n, replace=True, p=w)
+    return x[idx], y[idx]
+
+
+def corr_sd(rho, lb, w=None):
+    ww = np.full(len(rho), 1 / len(rho)) if w is None else w
+    lr = np.log(rho)
+    mr, ml = ww @ lr, ww @ lb
+    cov = ww @ ((lr - mr) * (lb - ml))
+    return float(cov / np.sqrt((ww @ (lr - mr) ** 2) * (ww @ (lb - ml) ** 2))), float(np.sqrt(ww @ (lb - ml) ** 2))
+
+
 def joint(a):
-    import plot_rho_beta_joint as J                            # reuse its loaders and resampling
     rng = np.random.default_rng(a.seed)
-    E1 = with_root(a.e1_root, lambda: J.load_e1(a.e1_exp, a.stride))
-    E4 = with_root(a.e4_root, lambda: J.load_e4(a.e4_exp, a.seed))
+    r1, l1 = with_root(a.e1_root, lambda: joint_e1(a.e1_exp, a.stride))
+    r4, l4, w4, (cg, cm, cs), rt, bt = with_root(a.e4_root, lambda: joint_e4(a.e4_exp, a.seed))
     res = {}
-    for tag, rho, lb, w in (("e1", E1["rho"], E1["lb"], None), ("e4", E4["rho"], E4["lb"], E4["w"])):
-        kx, ky = J.resample(rho, lb, w, a.n_kde, rng)
-        sx, sy = J.resample(rho, lb, w, a.n_scatter, rng)
-        st = J.stats(rho, lb, w)
+    for tag, rho, lb, w in (("e1", r1, l1, None), ("e4", r4, l4, w4)):
+        kx, ky = resample(rho, lb, w, a.n_kde, rng)
+        sx, sy = resample(rho, lb, w, a.n_scatter, rng)
+        corr, sd = corr_sd(rho, lb, w)
         res.update({f"{tag}_kde_rho": kx, f"{tag}_kde_lb": ky, f"{tag}_sc_rho": sx, f"{tag}_sc_lb": sy,
-                    f"{tag}_corr": st["corr_logrho_logbeta"], f"{tag}_sd_lb": st["sd_log_beta"]})
-    cg, cm, cs = E4["curve"]
-    out("rho_beta_joint.npz", band_rho=cg, band_m=cm, band_s=cs,
-        rho_true=E4["truth"]["rho_true"], beta_true=E4["truth"]["beta_true"], **res)
+                    f"{tag}_corr": corr, f"{tag}_sd_lb": sd})
+    out("rho_beta_joint.npz", band_rho=cg, band_m=cm, band_s=cs, rho_true=rt, beta_true=bt, **res)
 
 
 def main():
