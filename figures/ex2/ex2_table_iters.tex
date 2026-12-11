@@ -1,0 +1,18 @@
+\begin{tabular}{llccc}
+\toprule
+Sampler & update & $\sigma_R=\epsilon$ & $\sigma_R=2\epsilon$ & $\sigma_R=4\epsilon$ \\
+\midrule
+Global pCN & all at once & 319k & 109k & 26k \\
+ & blocks of 16 & 449k & 166k & 42k \\
+ & blocks of 4 & $>$1.00M (1.27) & 427k & 166k \\
+ & one coefficient & 4.36M & 1.15M & 377k \\
+\midrule
+MSM $2\times2$ & all at once & 284k & 93k & 25k \\
+ & one subdomain (16) & 533k & 134k & 38k \\
+ & one coefficient & $>$5.00M (1.30) & 1.88M & 426k \\
+\midrule
+MSM $4\times4$ & all at once & 284k & 72k & 21k \\
+ & one subdomain (4) & 338k & 98k & 26k \\
+ & one coefficient & 2.37M & 744k & 116k \\
+\bottomrule
+\end{tabular}
