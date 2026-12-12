@@ -1,6 +1,6 @@
 {
  "mode": "solves",
- "e4_window_start_iteration": 30900,
+ "e4_window_start_iteration": 46350,
  "e4_window_start_solves": 92700,
  "e1_window_start_iteration": 46400,
  "e1_window_start_solves": 92800,
@@ -8,12 +8,12 @@
  "skip": 2,
  "step": 15,
  "theta": {
-  "mpsrf_final": 1.2282789219252899,
+  "mpsrf_final": 1.2282789219252896,
   "psrf_max_final": 1.1890378051776769,
   "mpsrf_convergence_iteration": null
  },
  "all": {
-  "mpsrf_final": 1.2290435738798022,
+  "mpsrf_final": 1.2290435738798016,
   "psrf_max_final": 1.2159346305501026,
   "mpsrf_convergence_iteration": null
  }
