@@ -1,6 +1,6 @@
 {
  "experiment": "e4_sampler_ab",
- "time": "2026-10-07 23:40:40",
+ "time": "2026-12-11 16:59:27",
  "argv": [
   "experiments/run_curve_sampler.py",
   "--setup-only",
@@ -111,7 +111,7 @@
   "weight_vs_absolute": 0.20178533852730765
  },
  "curve": {
-  "source": "/scratch/ganymede2/arg210006/rho_beta_mcmc_studies/runs/cluster_kle_sig2e3/results/e3_curve/curve_kle.npz",
+  "source": "/home/arg210006/scratch/rho_beta_mcmc_studies/runs/cluster_kle_sig2e3/results/e3_curve/curve_kle.npz",
   "statistic": "ratio_of_mean",
   "rho_max": 5.0
  },
