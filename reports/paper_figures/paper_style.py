@@ -15,6 +15,11 @@ compact data written by extract_cluster.py for figures whose raw chains stay on 
 import os
 import sys
 
+# Cap BLAS/OpenMP threads before NumPy loads: unset, OpenBLAS starts one thread per core and fails on a
+# login node's memory limit ("OpenBLAS error: Memory allocation still failed").
+for _v in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "NUMEXPR_NUM_THREADS", "NUMBA_NUM_THREADS"):
+    os.environ.setdefault(_v, "2")
+
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
