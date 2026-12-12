@@ -6,6 +6,11 @@ import os
 import subprocess
 import sys
 
+# Cap BLAS/OpenMP threads for every figure script (inherited by the subprocesses): unset, OpenBLAS starts one thread per core and fails on a
+# login node's memory limit ("OpenBLAS error: Memory allocation still failed").
+for _v in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS", "NUMEXPR_NUM_THREADS", "NUMBA_NUM_THREADS"):
+    os.environ.setdefault(_v, "2")
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 SCRIPTS = [  # (script, paper figures it makes)

@@ -37,6 +37,13 @@ def contour(ax, v, n, levels):
     return cs
 
 
+def smap(levels):
+    """Colour-bar mappable with a continuous linear scale (a contour set's own bar spaces ticks unevenly)."""
+    import matplotlib as mpl
+    from matplotlib.colors import BoundaryNorm
+    return mpl.cm.ScalarMappable(norm=BoundaryNorm(levels, 256, extend="both"), cmap="jet")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", default=S.DATA)
@@ -58,15 +65,15 @@ def main():
     def axes(x0, y0, w, h):
         return fig.add_axes([x0 / W, y0 / H, w / W, h / H])
 
-    side, rows = 1.25, (1.99, 0.42)                              # field size, y0 of the two rows
-    ax_ref = axes(0.3, 1.205, side, side)
+    side, rows = 1.2, (1.99, 0.42)                              # field size, y0 of the two rows
+    ax_ref = axes(0.4, 1.205, side, side)
     cs = contour(ax_ref, truth, n, lev)
     ax_ref.set_title(r"reference $\log\kappa$", fontsize=TITLE)
     ax_ref.set_xlabel("$x$", labelpad=1); ax_ref.set_ylabel("$y$", labelpad=1)
-    cb = fig.colorbar(cs, cax=axes(0.3, 0.62, side, 0.07), orientation="horizontal")
+    cb = fig.colorbar(smap(lev), cax=axes(0.4, 0.62, side, 0.07), orientation="horizontal")
     cb.set_label(r"$\log\kappa$ (reference, means)", fontsize=8.5)
     cb.outline.set_linewidth(0.4)
-    cb.locator = plt.MaxNLocator(4); cb.update_ticks()
+    cb.ax.xaxis.set_major_locator(plt.MaxNLocator(4)); cb.minorticks_off()
 
     jr = int(F["e4"]["jr"]); xs = F["e4"]["xc"]
     line = lambda v: img(v, n)[:, jr]                           # noqa: E731
@@ -98,10 +105,10 @@ def main():
     ylo = min(ax.get_ylim()[0] for ax in slices); yhi = max(ax.get_ylim()[1] for ax in slices)
     for ax in slices:                                           # same y range in both slices
         ax.set_ylim(ylo, yhi)
-    cb2 = fig.colorbar(sd_cs, cax=axes(4.6, rows[1], 0.08, rows[0] + side - rows[1]))
+    cb2 = fig.colorbar(smap(lsd), cax=axes(4.6, rows[1], 0.08, rows[0] + side - rows[1]))
     cb2.set_label(r"posterior sd of $\log\kappa$", fontsize=8.5)
     cb2.outline.set_linewidth(0.4)
-    cb2.locator = plt.MaxNLocator(5); cb2.update_ticks()
+    cb2.ax.yaxis.set_major_locator(plt.MaxNLocator(5)); cb2.minorticks_off()
     S.save(fig, "fig_field", a.out)
 
 
