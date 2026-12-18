@@ -49,6 +49,48 @@ def contour(ax, f, n, cmap, vmin, vmax, levels=30):
     return cs
 
 
+TITLE_SIZE = 30     # panel titles; the figure is printed at a third to a half of the text width
+
+
+def draw_figure(mean_g, sd_g, mean_ms, sd_ms, mean_c, sd_c, n, local_modes, path, title_size=TITLE_SIZE):
+    """3 x 3 panels: means, sds, and sd ratios / mean difference. Writes path.png and path.pdf."""
+    fig, ax = plt.subplots(3, 3, figsize=(15, 14.6), constrained_layout=True)
+    fig.get_layout_engine().set(w_pad=0.08, h_pad=0.04, wspace=0.03, hspace=0.03)
+    def title(axx, t):
+        axx.set_title(t, fontsize=title_size, linespacing=1.0)
+    def cbar(cs, axs):
+        cb = fig.colorbar(cs, ax=axs, fraction=0.046, pad=0.02)
+        cb.locator = MaxNLocator(nbins=7); cb.update_ticks()
+    lo = float(np.floor(10 * min(mean_g.min(), mean_ms.min(), mean_c.min())) / 10)
+    hi = float(np.ceil(10 * max(mean_g.max(), mean_ms.max(), mean_c.max())) / 10)
+    tag = f"\n({int(local_modes)} local modes)"
+    for j, (f, t) in enumerate([(mean_g, "Global pCN\nposterior mean"), (mean_ms, "MSM posterior mean" + tag),
+                                (mean_c, "Corrected\nMSM mean")]):
+        cs = contour(ax[0, j], f, n, "jet", lo, hi)
+        title(ax[0, j], t)
+    cbar(cs, list(ax[0]))
+    shi = float(np.ceil(10 * max(sd_g.max(), sd_ms.max(), sd_c.max())) / 10)
+    for j, (f, t) in enumerate([(sd_g, "Global pCN\nposterior sd"), (sd_ms, "MSM posterior sd" + tag),
+                                (sd_c, "Corrected\nMSM sd")]):
+        cs = contour(ax[1, j], f, n, "jet", 0.0, shi)
+        title(ax[1, j], t)
+    cbar(cs, list(ax[1]))
+    rr = max(np.abs(sd_ms / sd_g - 1).max(), np.abs(sd_c / sd_g - 1).max())
+    cs = contour(ax[2, 0], sd_ms / sd_g, n, "RdBu_r", 1 - rr, 1 + rr); title(ax[2, 0], "MSM sd /\nglobal sd")
+    contour(ax[2, 1], sd_c / sd_g, n, "RdBu_r", 1 - rr, 1 + rr); title(ax[2, 1], "Corrected sd /\nglobal sd")
+    cbar(cs, [ax[2, 0], ax[2, 1]])
+    dm = float(np.abs(mean_c - mean_g).max())
+    cs = contour(ax[2, 2], mean_c - mean_g, n, "RdBu_r", -dm, dm); title(ax[2, 2], "Corrected mean $-$\nglobal mean")
+    cbar(cs, ax[2, 2])
+    for axx in ax.ravel():
+        for g in (0.25, 0.5, 0.75):
+            axx.axvline(g, color="k", lw=0.5, ls="--"); axx.axhline(g, color="k", lw=0.5, ls="--")
+    for ext in ("png", "pdf"):
+        fig.savefig(f"{path}.{ext}", dpi=200)
+    plt.close(fig)
+
+
+
 def correct(u, d_plus):
     """Precision correction on U from samples u (n, k).  Returns corrected mean, covariance on U and H."""
     m = u.mean(0)
@@ -119,6 +161,7 @@ def pressure_samples(a, S, data, T, Vp, V0, mu_u, S_u, flat, mean_c, sd_c, mean_
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--chains", required=True)
+    ap.add_argument("--title-size", type=float, default=TITLE_SIZE, help="font size of the panel titles")
     ap.add_argument("--ref", required=True, help="fields.npz of the global pCN run (run_logk_mean, run_logk_sd)")
     ap.add_argument("--primal-dim", type=int, default=4,
                     help="local modes per primal block of the chains (4 or 6); 0 = 95%% local energy (the dd_end runs: 6 modes)")
@@ -227,38 +270,11 @@ def main():
     out["gauss_newton"]["field_sd_ratio_assumption_vs_full"] = dict(
         mean=float((sd_noW / sd_full).mean()), max=float((sd_noW / sd_full).max()))
 
-    # ---- figure
-    fig, ax = plt.subplots(3, 3, figsize=(15, 14), constrained_layout=True)
-    fig.get_layout_engine().set(w_pad=0.08, h_pad=0.04, wspace=0.03, hspace=0.03)
-    def cbar(cs, axs):
-        cb = fig.colorbar(cs, ax=axs, fraction=0.046, pad=0.02)
-        cb.locator = MaxNLocator(nbins=7); cb.update_ticks()
-    lo = float(np.floor(10 * min(mean_g.min(), mean_ms.min(), mean_c.min())) / 10)
-    hi = float(np.ceil(10 * max(mean_g.max(), mean_ms.max(), mean_c.max())) / 10)
-    tag = f" ({ms.r_k[0]} local modes)"
-    for j, (f, t) in enumerate([(mean_g, "Global pCN posterior mean"), (mean_ms, "MSM posterior mean" + tag),
-                                (mean_c, "Corrected MSM mean")]):
-        cs = contour(ax[0, j], f, n, "jet", lo, hi)
-        ax[0, j].set_title(t)
-    cbar(cs, list(ax[0]))
-    shi = float(np.ceil(10 * max(sd_g.max(), sd_ms.max(), sd_c.max())) / 10)
-    for j, (f, t) in enumerate([(sd_g, "Global pCN posterior sd"), (sd_ms, "MSM posterior sd" + tag),
-                                (sd_c, "Corrected MSM sd")]):
-        cs = contour(ax[1, j], f, n, "jet", 0.0, shi)
-        ax[1, j].set_title(t)
-    cbar(cs, list(ax[1]))
-    rr = max(np.abs(sd_ms / sd_g - 1).max(), np.abs(sd_c / sd_g - 1).max())
-    cs = contour(ax[2, 0], sd_ms / sd_g, n, "RdBu_r", 1 - rr, 1 + rr); ax[2, 0].set_title("MSM sd / global sd")
-    contour(ax[2, 1], sd_c / sd_g, n, "RdBu_r", 1 - rr, 1 + rr); ax[2, 1].set_title("Corrected sd / global sd")
-    cbar(cs, [ax[2, 0], ax[2, 1]])
-    dm = float(np.abs(mean_c - mean_g).max())
-    cs = contour(ax[2, 2], mean_c - mean_g, n, "RdBu_r", -dm, dm); ax[2, 2].set_title("Corrected mean $-$ global mean")
-    cbar(cs, ax[2, 2])
-    for axx in ax.ravel():
-        for g in (0.25, 0.5, 0.75):
-            axx.axvline(g, color="k", lw=0.5, ls="--"); axx.axhline(g, color="k", lw=0.5, ls="--")
-    for ext in ("png", "pdf"):
-        fig.savefig(os.path.join(a.out, f"msm_precision_correction.{ext}"), dpi=200)
+    # ---- figure (fields saved too, so the figure can be redrawn without the chains)
+    np.savez_compressed(os.path.join(a.out, "fields_figure.npz"), mean_g=mean_g, sd_g=sd_g, mean_ms=mean_ms,
+                        sd_ms=sd_ms, mean_c=mean_c, sd_c=sd_c, grid_n=n, local_modes=ms.r_k[0])
+    draw_figure(mean_g, sd_g, mean_ms, sd_ms, mean_c, sd_c, n, ms.r_k[0],
+                os.path.join(a.out, "msm_precision_correction"), a.title_size)
 
     # ---- 6. pressure from the corrected Gaussian (optional)
     if a.n_pressure > 0:
