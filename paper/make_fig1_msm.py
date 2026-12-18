@@ -77,18 +77,20 @@ def contour_blocks(ax, f, nb, levels, **kw):
 
 
 # ------------------------------------------------------------------ figure
-plt.rcParams.update({"font.size": 9, "axes.titlesize": 9})
+FS = 13                                        # base font size (figure is drawn at 0.7 textwidth)
+plt.rcParams.update({"font.size": FS, "axes.labelsize": FS, "xtick.labelsize": FS - 1,
+                     "ytick.labelsize": FS - 1, "legend.fontsize": FS - 1})
 fig = plt.figure(figsize=(7.2, 10.2))
-gs = GridSpec(5, N_SAMPLES + 1, figure=fig,
+gs = GridSpec(6, N_SAMPLES + 1, figure=fig,
               width_ratios=[1] * N_SAMPLES + [0.06],
-              height_ratios=[1, 1, 1, 1, 1.25], hspace=0.38, wspace=0.08)
+              height_ratios=[1, 1, 1, 1, 0.22, 1.35], hspace=0.12, wspace=0.08)
 vmax = np.percentile(np.abs(np.concatenate([f04, f01, f_loc, f_proj])), 99.5)
 clev = np.linspace(-vmax, vmax, N_CONTOUR)
 rows = [
-    (f04, r"(a) $\ell=0.4$, global KLE ($r=%d$)" % kle04.r, None),
-    (f01, r"(b) $\ell=0.1$, global KLE ($r=%d$)" % kle01.r, None),
-    (f_loc, r"(c) (b) projected on local KLEs, $4\times4$ blocks ($p=%d$)" % ms.p, f01),
-    (f_proj, r"(d) (c) projected on the global $\ell=0.1$ KLE", f01),
+    (f04, "(a)", None),
+    (f01, "(b)", None),
+    (f_loc, "(c)", f01),
+    (f_proj, "(d)", f01),
 ]
 for i, (F, label, ref) in enumerate(rows):
     for j in range(N_SAMPLES):
@@ -100,12 +102,13 @@ for i, (F, label, ref) in enumerate(rows):
                 ax.axvline(t, color="k", lw=0.5, alpha=0.6)
                 ax.axhline(t, color="k", lw=0.5, alpha=0.6)
         if j == 0:
-            ax.set_title(label, loc="left", fontsize=9)
+            ax.set_ylabel(label, rotation=0, ha="right", va="center", labelpad=4,
+                          fontsize=FS + 1)
     cax = fig.add_subplot(gs[i, -1])
     fig.colorbar(im, cax=cax, ticks=[-2, 0, 2])
 
 # ---- (e) cumulative energy
-ax = fig.add_subplot(gs[4, :])
+ax = fig.add_subplot(gs[5, :])
 mmax = N_GRID * N_GRID
 styles = {0.1: dict(color="#1f5aa6", ls="-"), 0.4: dict(color="#c2410c", ls="-")}
 ymin = 0.0
@@ -119,7 +122,7 @@ for ell, K in ((0.1, kle01), (0.4, kle04)):
         ax.axvline(k, color=styles[ell]["color"], ls=ls, lw=1.0)
         ax.annotate(str(k), xy=(k, 0.04 + 0.10 * h),
                     xycoords=("data", "axes fraction"), xytext=(2, 0),
-                    textcoords="offset points", fontsize=8, color=styles[ell]["color"])
+                    textcoords="offset points", fontsize=FS - 1, color=styles[ell]["color"])
     print(f"ell={ell}:", {lev: int(np.searchsorted(c, lev) + 1) for lev, _ in LEVELS},
           f"r used = {K.r}; energy of first 4 modes = {c[3]:.3f}")
 for lev, ls in LEVELS:
@@ -130,8 +133,9 @@ ax.set_xscale("log")
 ax.set_xlim(1, mmax); ax.set_ylim(0, 1.01)
 ax.set_xlabel("number of KLE modes $m$")
 ax.set_ylabel(r"$\Sigma_{k\leq m}\lambda_k \,/\, \Sigma_k\lambda_k$")
-ax.set_title(r"(e) cumulative KLE energy, $32\times32$ grid", loc="left", fontsize=9)
-ax.legend(loc="lower left", bbox_to_anchor=(0.74, 0.02), fontsize=8, frameon=False)
+ax.text(-0.135, 0.5, "(e)", transform=ax.transAxes, ha="right", va="center",
+        fontsize=FS + 1)
+ax.legend(loc="lower left", bbox_to_anchor=(0.72, 0.02), frameon=False)
 ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: "%g" % v))
 ax.spines[["top", "right"]].set_visible(False)
 
