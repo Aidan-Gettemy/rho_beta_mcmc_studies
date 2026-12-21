@@ -1,7 +1,8 @@
 """The four representations of beta_bar(rho) for the tracer problem (paper Figures 8 and 9).
 
-  fig_beta_overlay.pdf   median fitted curve of each model overlaid, with the simulations' mean (markers) and
-                         central 90% interval (dashed)                                     (fig:beta-overlay)
+  fig_beta_overlay.pdf   median fitted curve of each model overlaid, with the simulations' mean (markers),
+                         central 90% interval (dashed) and the 3D LLM curve
+                         K* exp(-sigma_G^2 rho^2 / 6) (grey dash-dot)                     (fig:beta-overlay)
   fig_beta_models.pdf    2x2, one panel per model (degree 2, 4, 6, PCHIP) on shared axes: every realization
                          (grey), their 90% interval, the median fit and its 90% bootstrap band; one legend
                                                                                            (fig:beta-models)
@@ -34,6 +35,8 @@ def main():
     ap.add_argument("--Kexp", type=float, default=1.036016e-13)
     ap.add_argument("--n-boot", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--field-var", type=float, default=0.935,
+                    help="pointwise variance sigma_G^2 of the KLE-truncated prior field (LLM exponent uses sigma_G^2 rho^2)")
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
 
@@ -54,6 +57,8 @@ def main():
     ax.plot(rhos, d_hi, color="0.35", lw=1.0, ls=(0, (4, 2.5)))
     for nm in boot["names"]:
         ax.plot(g, fit[nm][0], color=SLOTS[nm], ls=DASH[nm], lw=2.0, label=LABEL[nm])
+    llm = a.Kexp * np.exp(-(0.5 - 1.0 / 3.0) * a.field_var * g ** 2) / U
+    ax.plot(g, llm, color="0.45", lw=1.4, ls=(0, (6, 2, 1.5, 2)), label=r"LLM, $D=3$")
     ax.plot(rhos, mean_beta, "o", ms=3, mfc="k", mec="w", mew=0.5, ls="none", zorder=5,
             label="mean of simulations")
     ax.set_yscale("log"); ax.set_xlabel(r"$\rho$"); ax.set_ylabel(YLAB)
