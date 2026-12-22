@@ -57,8 +57,8 @@ locations, same noise vector on every grid.
 exactly these data (512 cells, epsilon = 0.0364, sigma_R = 1.609e-3). Locally we have only its summary and its
 posterior mean/sd fields (`post/fields.npz`); the chains are on Ganymede scratch. It used the 32 x 32 midpoint KLE,
 adapted to 25% (not 23%) during its first 50k-iteration pilot, and ran 1.5M iterations (MPSRF < 1.2 by about
-142k). Whether it can stand in for the new 32 x 32 grid run and for arm G-all depends on D1. Either way it is a
-direct check on the new runs, and its 142k crossing sets the iteration caps of section 6.
+142k). With the new KLE (D1) it is a cross-check only: its posterior should be close to the new 32 x 32 run's, and
+its 142k crossing sets the iteration caps of section 6.
 
 ## 4. Study B: interface treatments and blocking (32 x 32)
 
@@ -77,7 +77,7 @@ reaches about 1.6 cells.
 
 | Arm | Field | Update | Step sizes | Target AR |
 |---|---|---|---|---|
-| G-all | global KLE | all 64 at once | one | 23% |
+| G-all | global KLE | all 64 at once | one | 23% (the 32 x 32 run of Study A) |
 | G-one | global KLE | one coefficient at a time (cyclic) | one per coefficient | 40% |
 | U-all, P-all, A-all | unproj. / proj. / averaged | all 64 at once | one | 23% |
 | U-one, P-one, A-one | " | one coefficient at a time | one per coefficient | 40% |
@@ -140,7 +140,7 @@ roughly 15-20 ms (128 x 128, extrapolated). One process per chain, 64 cores per 
 | Job | Iterations per chain (cap) | Wall time per job (64 cores) |
 |---|---|---|
 | Grid 32 / 64 / 128, pilot + production | 20k + 300k (global crossed at 142k on these data) | about 6 min / 20 min / 1.5-2 h |
-| Study B all-at-once arms (4) | 20k + 300k | about 6 min each |
+| Study B all-at-once arms (3 MSM; G-all is the Study A run) | 20k + 300k | about 6 min each |
 | Study B one-coefficient arms (4) | 50k + 2M | about 35 min each |
 | Study B subdomain arms (6) | 50k + 1M | about 18 min each |
 
@@ -165,12 +165,12 @@ either wasteful or too short.
 
 ## 8. Decisions for review
 
-- **D1. KLE.** (a) Use the grid-independent Gauss-Legendre Nystrom KLE on all three grids, so the truth is the same
-  continuous field. Its 32 x 32 field differs slightly from Figure 20's midpoint-rule field, so `c_t2026` is only a
-  cross-check and G-all is rerun. (b) Keep Figure 20's midpoint KLE on 32 x 32 and interpolate its eigenvectors to
-  the finer grids. Study B and the 32 x 32 grid run then use exactly Figure 20's problem, and `c_t2026` is a valid
-  reference, but the finer-grid fields are interpolations rather than the same continuous field. Recommend (a),
-  because the grid study's question is whether the posterior of one continuous field depends on the grid.
+- **D1. KLE.** Settled: one grid-independent Gauss-Legendre Nystrom KLE on all three grids, so the truth is the
+  same continuous field. Its 32 x 32 field differs slightly from Figure 20's midpoint-rule field, so `c_t2026` is a
+  cross-check only, and the 32 x 32 global run is rerun. The local KLEs of Study B are built the same way (Nystrom
+  on a Gauss-Legendre rule over each subdomain, extended to its cell centres), and B = T^+ E uses this global T.
+- **D1b. One run, two uses.** The 32 x 32 global pCN run of Study A (all at once, 23%, 64 chains, pilot -> freeze ->
+  restart) is exactly arm G-all of Study B: same data, same KLE, same protocol. It is run once and used in both.
 - **D2. Likelihood.** Settled: with the 512 observations, Figure 20's sigma_R = 1.609e-3 is matched to the noise.
 - **D3. Study B data.** Settled: the 32 x 32 grid-study data, which are Figure 20's 512-observation data, so the two
   appendix studies and the body's covariance-correction data sets share one problem.
