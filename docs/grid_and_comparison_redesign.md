@@ -27,14 +27,14 @@ covariance-correction data sets, Figure 20).
 | Prior | squared exponential, ell = 0.1, sigma_Y^2 = 1, global KLE r = 64 | as Figure 20 |
 | KLE construction | Nystrom on a fixed Gauss-Legendre rule, extended to the cell centres of each grid (`build_kle(method="nystrom", nq=...)`, as `GridKle`) | **change**, see D1 |
 | Truth | theta* = `default_rng(2026).standard_normal(64)`, the same 64 coefficients on every grid | as Figure 20 |
-| Observations | 128 cells: on each grid, the cell closest to the centre of each cell of the 16 x 16 checkerboard (`centre_cell_indices`, lower-left tie break) | **change** from 512, as requested |
+| Observations | the 512 black cells of the 32 x 32 checkerboard. On the 64 x 64 and 128 x 128 grids, the same 512 locations: the fine cell closest to the centre of each of those 32 x 32 cells (`centre_cell_indices` with base 32, lower-left tie break, since the centre of a 32 x 32 cell is a vertex of the finer grids) | as Figure 20, kept fixed on the finer grids |
 | Noise | eq. (noise) of the paper with epsilon = 0.0364 | as Figure 20 |
-| Likelihood | eq. (likelihood) with sigma_R = epsilon / sqrt(128) = 3.217e-3 | see D2 |
+| Likelihood | eq. (likelihood) with sigma_R = epsilon / sqrt(512) = 1.609e-3, matched to the noise | as Figure 20 |
 | Data seed | noise vector from the same stream as the truth (as `GridData`) | |
 
 ## 3. Study A: grid study (global pCN only)
 
-**Grids.** 32 x 32, 64 x 64, 128 x 128 (3.2, 6.4, 12.8 cells per ell). Same field, same 128 observation
+**Grids.** 32 x 32, 64 x 64, 128 x 128 (3.2, 6.4, 12.8 cells per ell). Same field, same 512 observation
 locations, same noise vector on every grid.
 
 **Sampler.** Global pCN, all 64 coefficients at once, 64 chains.
@@ -53,10 +53,12 @@ locations, same noise vector on every grid.
   acceptance, iterations to MPSRF < 1.2 (64 chains), mean posterior sd of theta, error of the posterior mean of
   theta, ms per iteration.
 
-**Existing data.** `runs/msm_local_kle_2026-11/dd_end/l0.1/p/c_t2026` is the global 32 x 32 truth-2026 run, but it
-uses the 512-cell checkerboard and the 32 x 32 midpoint KLE. Locally we have only its summary and its posterior
-mean/sd fields (`post/fields.npz`); the chains are on Ganymede scratch. It is **not reusable** for the new design.
-It is a useful cross-check for the new 32 x 32 run (same truth, more data).
+**Existing data.** `runs/msm_local_kle_2026-11/dd_end/l0.1/p/c_t2026` is the global 32 x 32 truth-2026 run with
+exactly these data (512 cells, epsilon = 0.0364, sigma_R = 1.609e-3). Locally we have only its summary and its
+posterior mean/sd fields (`post/fields.npz`); the chains are on Ganymede scratch. It used the 32 x 32 midpoint KLE,
+adapted to 25% (not 23%) during its first 50k-iteration pilot, and ran 1.5M iterations (MPSRF < 1.2 by about
+142k). Whether it can stand in for the new 32 x 32 grid run and for arm G-all depends on D1. Either way it is a
+direct check on the new runs, and its 142k crossing sets the iteration caps of section 6.
 
 ## 4. Study B: interface treatments and blocking (32 x 32)
 
@@ -137,7 +139,7 @@ roughly 15-20 ms (128 x 128, extrapolated). One process per chain, 64 cores per 
 
 | Job | Iterations per chain (cap) | Wall time per job (64 cores) |
 |---|---|---|
-| Grid 32 / 64 / 128, pilot + production | 20k + 300k | about 6 min / 20 min / 1.5-2 h |
+| Grid 32 / 64 / 128, pilot + production | 20k + 300k (global crossed at 142k on these data) | about 6 min / 20 min / 1.5-2 h |
 | Study B all-at-once arms (4) | 20k + 300k | about 6 min each |
 | Study B one-coefficient arms (4) | 50k + 2M | about 35 min each |
 | Study B subdomain arms (6) | 50k + 1M | about 18 min each |
@@ -163,13 +165,15 @@ either wasteful or too short.
 
 ## 8. Decisions for review
 
-- **D1. KLE.** Use the grid-independent Gauss-Legendre Nystrom KLE on all three grids, so the truth is the same
-  continuous field. Its 32 x 32 field differs slightly from Figure 20's midpoint-rule field. Alternative: keep the
-  midpoint KLE on 32 x 32 and interpolate to the finer grids.
-- **D2. Likelihood.** Keep the likelihood matched to the noise: sigma_R = 0.0364 / sqrt(128) = 3.217e-3. Keeping
-  Figure 20's number (1.609e-3, matched for 512 observations) would make the likelihood twice too narrow.
-- **D3. Study B data.** Use the grid study's 32 x 32 data (128 observations), so the two appendix studies share one
-  problem. Alternative: Figure 20's 512-observation data, as in the body.
+- **D1. KLE.** (a) Use the grid-independent Gauss-Legendre Nystrom KLE on all three grids, so the truth is the same
+  continuous field. Its 32 x 32 field differs slightly from Figure 20's midpoint-rule field, so `c_t2026` is only a
+  cross-check and G-all is rerun. (b) Keep Figure 20's midpoint KLE on 32 x 32 and interpolate its eigenvectors to
+  the finer grids. Study B and the 32 x 32 grid run then use exactly Figure 20's problem, and `c_t2026` is a valid
+  reference, but the finer-grid fields are interpolations rather than the same continuous field. Recommend (a),
+  because the grid study's question is whether the posterior of one continuous field depends on the grid.
+- **D2. Likelihood.** Settled: with the 512 observations, Figure 20's sigma_R = 1.609e-3 is matched to the noise.
+- **D3. Study B data.** Settled: the 32 x 32 grid-study data, which are Figure 20's 512-observation data, so the two
+  appendix studies and the body's covariance-correction data sets share one problem.
 - **D4. Local modes.** 4 per subdomain (p = 64 = r, as the original study and the body's MSM 4 x 4). Figure 20 used
   6 (p = 96).
 - **D5. One-coefficient step sizes.** One step size per coefficient (as the old study). Alternative: one shared.
@@ -182,5 +186,5 @@ either wasteful or too short.
   Reported as is (the old study shows the same).
 - **R2.** The averaged one-coefficient and one-subdomain arms carry a history-dependent state (Seiffert and
   Pereira 2025). Their MPSRF is still computed on the field's global coordinates, as before.
-- **R3.** 128 observations at ell = 0.1 are sparser than the body's 512, so posteriors are wider and differences
-  between arms may be smaller than in the body.
+- **R3.** The finer grids observe only 512 of their 4,096 or 16,384 cells, so the data do not grow with the grid.
+  This is intended: it isolates the effect of the discretization.
