@@ -127,7 +127,7 @@ one subdomain at a time), as in experiment one, and a low target for all-at-once
 | Parameterise grid size, ell, r, partition, local modes, averaging radius (default ell/2) | `brho/msmpaper.py` (`PaperSetup`), `brho/gridstudy.py` (`GridSetup`) |
 | Separate noise level epsilon and likelihood level sigma_R | `GridData` (now one `eps` for both) |
 | 128 fixed observations at ell = 0.1 (centre cells of the 16 x 16 checkerboard) | `obs_index` (already exists as arm `fixed`) |
-| Per-arm acceptance target (23% / 40%) | `run_chain` (now a fixed `target=0.25`) |
+| Per-arm acceptance target (all at once / 50%) | `run_chain` (now a fixed `target=0.25`) |
 | Shared step size for subdomain blocks (`sub1`) besides one per block (`sub16`) | `run_chain` / `StepAdapter` groups |
 | Subdomain scan for the unprojected and projected fields | `EXPS` (now only for the averaged field) |
 | Pilot -> freeze -> restart from new prior draws | new driver, reusing the `step_from` mechanism of the dd_end runs |
