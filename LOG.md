@@ -1401,3 +1401,16 @@ Finish stages 1 to 8, write the first paper, then run Stage 9 (paper replication
 - A.9: `a9_references.png`, truths 2026, 2027, 2028 (ell 0.1). Checked: the variance recovery study's truth (d4 / d6 runs, data seed 2026) is the same log-kappa field as truth 2026; only the noise and the likelihood differ.
 - A.10 grid: `a10_grid_reference.png` (64x64), `a10_grid_posteriors.png` (mean and sd on the three grids, shared colour bars), `a10_grid_table.tex` (both observation arms, with ms per iteration = seconds per chain / 100,000: 0.23, 1.01, 3.59 on 16, 32, 64).
 - A.10 smoothing (`runs/paper_msm_2026-11`): `a10_smooth_{reference,means,conv,sd}.png`, `a10_smooth_table.tex`; arms renamed E0-E7 -> Global / MSM unprojected / projected / smoothed with the update (all at once, one coefficient, one subdomain). Interface band for the sd ratio: cells within 0.1 of an interface (112 of 256), as in the smoothing.
+
+## 2026-12-22 - A.12 redesign: grid study and interface/blocking comparison (submitted)
+
+- Design: `docs/grid_and_comparison_redesign.md`. Code: `brho/a12study.py`, `experiments/run_a12.py`, `experiments/run_a12_post.py`; jobs from `cluster/slurm/make_a12_jobs.py`.
+- Problem: Figure 20's true field (truth 2026) projected onto a grid-independent Gauss-Legendre Nyström KLE (ell = 0.1, r = 64, 96.6% energy; 0.17% residual), 512 observations at the black cells of the 32 x 32 chessboard (same locations on 64 x 64 and 128 x 128), eps = 0.0364, sigma_R = 1.609e-3. On 32 x 32: relative error at the truth 0.03869, Phi at the truth 289.26 (as Figure 20).
+- First trial (seed-2026 draw as the truth, discarded): the draw is a different field in the new KLE basis (correlation -0.24 with Figure 20's). It did confirm the protocol: pilot beta 0.0253 at 25.7%, 64-chain MPSRF < 1.2 at 114,123, early stop at 228,246, 13 min; none of the 8-chain groups crossed by then. Fixed in PR #339.
+- Submitted 2026-12-22 13:48 with `PART=cpu-preempt cluster/slurm/a12_submit_all.sh` (comparison arms depend on grid-n32). Job IDs:
+  grid-n32 4348893, grid-n64 4348894, grid-n128 4348895,
+  G-one 4348896, G-one64 4348897,
+  U-all 4348898, U-one 4348899, U-one64 4348900, U-sub1 4348901, U-sub16 4348902,
+  P-all 4348903, P-one 4348904, P-one64 4348905, P-sub1 4348906, P-sub16 4348907,
+  A-all 4348908, A-one 4348909, A-one64 4348910, A-sub1 4348911, A-sub16 4348912.
+- Results: pushed per run to `results/a12-*` branches (pilot.json, summary.json, post.json, fields.npz); raw chains stay on the cluster.
