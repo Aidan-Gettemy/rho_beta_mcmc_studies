@@ -6,7 +6,9 @@ frozen step sizes, run in segments with an optional early stop on the 64-chain M
 
     python experiments/run_a12.py --n 32 --kind proj --scan all --out runs/a12_2026-12/compare/P-all
 
-Writes <out>/pilot.json, <out>/chains.npz (checkpointed after every segment) and <out>/summary.json.
+Writes <out>/pilot.json, <out>/chains.npz and <out>/state.pkl (checkpointed after every segment) and
+<out>/summary.json.  A rerun with the same --out resumes from the last checkpoint (preemptible partitions,
+requeued jobs): a finished pilot is not repeated, and production continues from the saved chain states.
 chains.npz: z (m, n_save, 64) common coordinates every save_every iterations, c (native state, same times),
 relerr / acc / grp (m, n_iter), s (frozen step sizes), eta (m, n_field, N) for the history-dependent arms.
 MPSRF convention: as run_msm_post.py (window from the first saved sample, skip 2, a curve point every 15 saved
@@ -16,6 +18,7 @@ import _common  # noqa: F401  (first: pins threads before NumPy loads)
 import argparse
 import json
 import os
+import pickle
 import time
 from multiprocessing import Pool
 
@@ -77,22 +80,39 @@ def main(argv=None):
     n_steps = {"sub16": 16, "coord64": A.R}.get(a.scan, 1)
     t0 = time.time()
     with Pool(a.workers or a.chains, initializer=_init, initargs=(a.n, msm, a.eps, a.sigma_r)) as pool:
-        # ---------------- pilot
-        sts = pool.map(_fresh, [(a.kind, a.scan, a.seed0, ch, [a.s0] * n_steps) for ch in range(a.chains)])
-        res = pool.map(_seg, [(st, a.pilot_iter, a.pilot_iter, a.save_every, a.field_every) for st in sts])
-        s_final = np.array([r[1]["s"] for r in res])                     # (m, n_steps)
-        frozen = np.median(s_final, 0)
-        half = a.pilot_iter // 2
-        pilot = dict(settings=vars(a), frozen_s=frozen.tolist(), s_final_min=s_final.min(0).tolist(),
-                     s_final_max=s_final.max(0).tolist(),
-                     acc_second_half=float(np.mean([r[0]["acc"][half:].mean() for r in res])),
-                     sec=time.time() - t0)
-        json.dump(pilot, open(os.path.join(a.out, "pilot.json"), "w"), indent=1)
-        print("pilot done: frozen step sizes", np.round(frozen, 4), "acc", round(pilot["acc_second_half"], 3), flush=True)
-        # ---------------- production
-        sts = pool.map(_fresh, [(a.kind, a.scan, a.seed0 + 1000, ch, frozen) for ch in range(a.chains)])
+        ckpt = os.path.join(a.out, "state.pkl")
         acc = {k: [[] for _ in range(a.chains)] for k in ("z", "c", "relerr", "acc", "grp", "eta")}
         crossing, stop_at, done = None, a.max_iter, 0
+        if os.path.exists(ckpt):
+            # ---------------- resume production from the last checkpoint
+            ck = pickle.load(open(ckpt, "rb"))
+            sts, frozen, done, crossing, stop_at = ck["sts"], ck["frozen"], ck["done"], ck["crossing"], ck["stop_at"]
+            f = np.load(os.path.join(a.out, "chains.npz"))
+            for k in acc:
+                if k in f.files:
+                    for ch in range(a.chains):
+                        acc[k][ch].append(f[k][ch])
+            print(f"resumed at {done} iterations (crossing {crossing}, stop at {stop_at})", flush=True)
+        else:
+            if os.path.exists(os.path.join(a.out, "pilot.json")):
+                frozen = np.array(json.load(open(os.path.join(a.out, "pilot.json")))["frozen_s"])
+                print("pilot found: frozen step sizes", np.round(frozen, 4), flush=True)
+            else:
+                # ---------------- pilot
+                sts = pool.map(_fresh, [(a.kind, a.scan, a.seed0, ch, [a.s0] * n_steps) for ch in range(a.chains)])
+                res = pool.map(_seg, [(st, a.pilot_iter, a.pilot_iter, a.save_every, a.field_every) for st in sts])
+                s_final = np.array([r[1]["s"] for r in res])                     # (m, n_steps)
+                frozen = np.median(s_final, 0)
+                half = a.pilot_iter // 2
+                pilot = dict(settings=vars(a), frozen_s=frozen.tolist(), s_final_min=s_final.min(0).tolist(),
+                             s_final_max=s_final.max(0).tolist(),
+                             acc_second_half=float(np.mean([r[0]["acc"][half:].mean() for r in res])),
+                             sec=time.time() - t0)
+                json.dump(pilot, open(os.path.join(a.out, "pilot.json"), "w"), indent=1)
+                print("pilot done: frozen step sizes", np.round(frozen, 4), "acc", round(pilot["acc_second_half"], 3),
+                      flush=True)
+            # ---------------- production from new prior draws
+            sts = pool.map(_fresh, [(a.kind, a.scan, a.seed0 + 1000, ch, frozen) for ch in range(a.chains)])
         while done < stop_at:
             n_seg = min(a.segment, stop_at - done)
             res = pool.map(_seg, [(st, n_seg, 0, a.save_every, a.field_every) for st in sts])
@@ -112,9 +132,14 @@ def main(argv=None):
                 stop_at = min(a.max_iter, max(done, int(max(2 * crossing, crossing + a.min_extra))))
             print(f"{done} iterations, MPSRF {last:.3f}, crossing {crossing}, stop at {stop_at}, "
                   f"{time.time() - t0:.0f} s", flush=True)
-            np.savez(os.path.join(a.out, "chains.npz"), s=frozen, save_every=a.save_every, field_every=a.field_every,
+            tmp = os.path.join(a.out, "chains.tmp.npz")
+            np.savez(tmp, s=frozen, save_every=a.save_every, field_every=a.field_every,
                      **{k: np.stack([np.concatenate(acc[k][ch]) for ch in range(a.chains)]) for k in acc
                         if sum(len(x) for x in acc[k][0])})
+            pickle.dump(dict(sts=sts, frozen=frozen, done=done, crossing=crossing, stop_at=stop_at),
+                        open(ckpt + ".tmp", "wb"))
+            os.replace(tmp, os.path.join(a.out, "chains.npz"))     # chains and states replaced together
+            os.replace(ckpt + ".tmp", ckpt)
     summary = dict(settings=vars(a), frozen_s=frozen.tolist(),
                    n_iter=done, crossing_64=crossing, stopped_early=done < a.max_iter, sec=time.time() - t0)
     _init(a.n, False, a.eps, a.sigma_r)
