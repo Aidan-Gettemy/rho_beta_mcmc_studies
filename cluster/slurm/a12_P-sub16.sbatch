@@ -3,7 +3,7 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=64            # one chain per core
 #SBATCH --mem=64G
-#SBATCH --partition=g1mig
+#SBATCH --partition=g1mig             # override: sbatch --partition=cpu-preempt ...
 #SBATCH --time=04:00:00
 #SBATCH -J a12_P-sub16
 #SBATCH -o logs/a12_P-sub16-%j.out

@@ -9,7 +9,7 @@ HEAD = """#!/bin/bash
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=64            # one chain per core
 #SBATCH --mem={mem}
-#SBATCH --partition=g1mig
+#SBATCH --partition=g1mig             # override: sbatch --partition=cpu-preempt ...
 #SBATCH --time={time}
 #SBATCH -J a12_{name}
 #SBATCH -o logs/a12_{name}-%j.out
@@ -72,12 +72,19 @@ for name, study, n, kind, scan, max_iter, time, mem, desc in ARMS:
     names.append(name)
 first = "grid-n32"
 lines = ["#!/bin/bash", "# Submit every A.12 arm.  The comparison arms' post-processing needs grid-n32 (the G-all reference),",
-         "# so they wait for it with --dependency=afterok.  Run from the repo root.", "set -euo pipefail",
-         f"J=$(sbatch --parsable cluster/slurm/a12_{first}.sbatch); echo \"{first}: $J\""]
+         "# so they wait for it with --dependency=afterok.  Run from the repo root.",
+         "#   cluster/slurm/a12_submit_all.sh          submits grid-n32 too",
+         "#   cluster/slurm/a12_submit_all.sh <jobid>  grid-n32 is already job <jobid> (or finished: give its id anyway,",
+         "#                                            or 'done' to submit without the dependency)",
+         "# Partition: PART=cpu-preempt cluster/slurm/a12_submit_all.sh ...  (default g1mig).",
+         "set -euo pipefail",
+         "PART=${PART:-g1mig}",
+         f"if [ $# -ge 1 ]; then J=$1; else J=$(sbatch --parsable --partition=$PART cluster/slurm/a12_{first}.sbatch); fi; echo \"{first}: $J\"",
+         "DEP=\"--dependency=afterok:$J\"; [ \"$J\" = done ] && DEP=\"\""]
 for name in names:
     if name == first:
         continue
-    dep = "" if name.startswith("grid") else " --dependency=afterok:$J"
-    lines.append(f"echo \"{name}: $(sbatch --parsable{dep} cluster/slurm/a12_{name}.sbatch)\"")
+    dep = "" if name.startswith("grid") else " $DEP"
+    lines.append(f"echo \"{name}: $(sbatch --parsable --partition=$PART{dep} cluster/slurm/a12_{name}.sbatch)\"")
 open(os.path.join(here, "a12_submit_all.sh"), "w").write("\n".join(lines) + "\n")
 print(len(names), "jobs written")

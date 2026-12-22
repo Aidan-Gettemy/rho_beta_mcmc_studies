@@ -29,16 +29,27 @@ def window_start(n_iter, crossing):
     return int(c0 + (n_iter - c0) // 2)
 
 
-def fields(S, kind, scan, f, start):
+def field_moments(S, kind, scan, f, start, chunk=2000):
+    """Posterior mean and sd of log kappa over the window, accumulated in chunks (the 128 x 128 fields of every
+    saved state would not fit in memory at once)."""
     se, fe = int(f["save_every"]), int(f["field_every"])
     if kind == "smooth" and scan != "all":
-        eta = f["eta"].astype(float)                       # (m, n_field, N)
-        j0 = -(-start // fe)
-        return eta[:, j0:].reshape(-1, eta.shape[-1])
-    c = f["c"].astype(float)                               # (m, n_save, dim)
-    j0 = -(-start // se)
-    c = c[:, j0::4].reshape(-1, c.shape[-1])               # every 4th saved state (every 200 iterations)
-    return S.field(kind, c)
+        src = f["eta"]                                     # (m, n_field, N), stored fields
+        j0, make = -(-start // fe), (lambda x: x)
+        rows = [(ch, j) for ch in range(src.shape[0]) for j in range(j0, src.shape[1])]
+    else:
+        src = f["c"]                                       # (m, n_save, dim), fields rebuilt from the state
+        j0, make = -(-start // se), (lambda x: S.field(kind, x))
+        rows = [(ch, j) for ch in range(src.shape[0]) for j in range(j0, src.shape[1], 4)]   # every 200 iterations
+    n, s1, s2 = 0, 0.0, 0.0
+    for k in range(0, len(rows), chunk):
+        idx = rows[k:k + chunk]
+        x = make(np.stack([src[ch, j] for ch, j in idx]).astype(float))
+        n += len(x)
+        s1 = s1 + x.sum(0)
+        s2 = s2 + (x * x).sum(0)
+    mean = s1 / n
+    return mean, np.sqrt(np.maximum(s2 / n - mean ** 2, 0.0) * n / (n - 1))
 
 
 def main(argv=None):
@@ -59,8 +70,7 @@ def main(argv=None):
     S = A.Setup(st["n"], msm=st["kind"] != "global" or st["n"] == 32)   # 4 x 4 interface band for the sd ratio
     D = A.Data(S, st["eps"], st["sigma_r"])
     start = window_start(n_iter, c64)
-    eta = fields(S, st["kind"], st["scan"], f, start)
-    mean, sd = eta.mean(0), eta.std(0, ddof=1)
+    mean, sd = field_moments(S, st["kind"], st["scan"], f, start)
     grp, acc = f["grp"], f["acc"].astype(float)
     if st["scan"] in ("coord", "coord64"):
         per = [float(acc[grp == g].mean()) for g in range(int(grp.max()) + 1)]
