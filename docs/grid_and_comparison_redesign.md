@@ -40,7 +40,7 @@ locations, same noise vector on every grid.
 **Sampler.** Global pCN, all 64 coefficients at once, 64 chains.
 
 **Protocol** (same as Study B, section 4.3):
-1. Pilot: adapt one step size to 23% acceptance (20,000 iterations, chains from prior draws).
+1. Pilot: adapt one step size to 25% acceptance (20,000 iterations, chains from prior draws).
 2. Freeze beta = median over chains of the pilot's final step size.
 3. Production: restart 64 chains from new prior draws, run with the frozen beta, count MPSRF from iteration 0.
 
@@ -56,7 +56,7 @@ locations, same noise vector on every grid.
 **Existing data.** `runs/msm_local_kle_2026-11/dd_end/l0.1/p/c_t2026` is the global 32 x 32 truth-2026 run with
 exactly these data (512 cells, epsilon = 0.0364, sigma_R = 1.609e-3). Locally we have only its summary and its
 posterior mean/sd fields (`post/fields.npz`); the chains are on Ganymede scratch. It used the 32 x 32 midpoint KLE,
-adapted to 25% (not 23%) during its first 50k-iteration pilot, and ran 1.5M iterations (MPSRF < 1.2 by about
+adapted to 25% (not 25%) during its first 50k-iteration pilot, and ran 1.5M iterations (MPSRF < 1.2 by about
 142k). With the new KLE (D1) it is a cross-check only: its posterior should be close to the new 32 x 32 run's, and
 its 142k crossing sets the iteration caps of section 6.
 
@@ -77,9 +77,9 @@ reaches about 1.6 cells.
 
 | Arm | Field | Update | Step sizes | Target AR |
 |---|---|---|---|---|
-| G-all | global KLE | all 64 at once | one | 23% (the 32 x 32 run of Study A) |
+| G-all | global KLE | all 64 at once | one | 25% (the 32 x 32 run of Study A) |
 | G-one | global KLE | one coefficient at a time (cyclic) | one shared | 50% |
-| U-all, P-all, A-all | unproj. / proj. / averaged | all 64 at once | one | 23% |
+| U-all, P-all, A-all | unproj. / proj. / averaged | all 64 at once | one | 25% |
 | U-one, P-one, A-one | " | one coefficient at a time | one shared | 50% |
 | U-sub1, P-sub1, A-sub1 | " | one subdomain (4 coefficients) at a time | **one shared** | 50% |
 | U-sub16, P-sub16, A-sub16 | " | one subdomain at a time | **one per subdomain** | 50% each |
@@ -89,7 +89,7 @@ Cyclic order: subdomain-major for the local coefficients, eigenvalue order for t
 ### 4.3 Adaptation and convergence protocol (all arms, both studies)
 
 Targets follow Section 3 of the paper: 50% for every sampler that updates part of the state (one coefficient or
-one subdomain at a time), as in experiment one, and a low target for all-at-once samplers (see D7).
+one subdomain at a time), as in experiment one, and 25% for all-at-once samplers (D7).
 
 1. **Pilot.** 64 chains from prior draws. Multiplicative `StepAdapter` toward the arm's target. Length: 20,000
    iterations for all-at-once arms, 50,000 for one-coefficient and one-subdomain arms (each block is proposed
@@ -172,7 +172,7 @@ either wasteful or too short.
   same continuous field. Its 32 x 32 field differs slightly from Figure 20's midpoint-rule field, so `c_t2026` is a
   cross-check only, and the 32 x 32 global run is rerun. The local KLEs of Study B are built the same way (Nystrom
   on a Gauss-Legendre rule over each subdomain, extended to its cell centres), and B = T^+ E uses this global T.
-- **D1b. One run, two uses.** The 32 x 32 global pCN run of Study A (all at once, 23%, 64 chains, pilot -> freeze ->
+- **D1b. One run, two uses.** The 32 x 32 global pCN run of Study A (all at once, 25%, 64 chains, pilot -> freeze ->
   restart) is exactly arm G-all of Study B: same data, same KLE, same protocol. It is run once and used in both.
 - **D2. Likelihood.** Settled: with the 512 observations, Figure 20's sigma_R = 1.609e-3 is matched to the noise.
 - **D3. Study B data.** Settled: the 32 x 32 grid-study data, which are Figure 20's 512-observation data, so the two
@@ -181,9 +181,8 @@ either wasteful or too short.
   Figure 20 used 6 (p = 96).
 - **D5. One-coefficient step sizes.** Settled: one step size shared by all coefficients, adapted so that the
   overall acceptance is 50%. The per-coefficient acceptance rates are reported, not tuned.
-- **D7. All-at-once target.** 23% (the optimum fitted in experiment three) or 25% (the target stated in Section 3
-  and used in experiment one and the variance recovery study). The difference is small near the optimum; 25% keeps
-  one protocol across the paper.
+- **D7. All-at-once target.** Settled: 25%, the target of Section 3, experiment one and the variance recovery
+  study, so the paper uses one protocol throughout.
 - **D6. Restart.** Settled: production chains start from new prior draws (overdispersed, standard for MPSRF), not
   from the pilot's end states.
 
