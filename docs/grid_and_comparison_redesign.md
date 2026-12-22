@@ -78,9 +78,9 @@ reaches about 1.6 cells.
 | Arm | Field | Update | Step sizes | Target AR |
 |---|---|---|---|---|
 | G-all | global KLE | all 64 at once | one | 23% (the 32 x 32 run of Study A) |
-| G-one | global KLE | one coefficient at a time (cyclic) | one per coefficient | 50% |
+| G-one | global KLE | one coefficient at a time (cyclic) | one shared | 50% |
 | U-all, P-all, A-all | unproj. / proj. / averaged | all 64 at once | one | 23% |
-| U-one, P-one, A-one | " | one coefficient at a time | one per coefficient | 50% |
+| U-one, P-one, A-one | " | one coefficient at a time | one shared | 50% |
 | U-sub1, P-sub1, A-sub1 | " | one subdomain (4 coefficients) at a time | **one shared** | 50% |
 | U-sub16, P-sub16, A-sub16 | " | one subdomain at a time | **one per subdomain** | 50% each |
 
@@ -106,7 +106,7 @@ one subdomain at a time), as in experiment one, and a low target for all-at-once
 
 ### 4.4 Results to report
 
-1. **Table B1, one coefficient at a time** (G-one, U-one, P-one, A-one). Step-size range, acceptance (mean and
+1. **Table B1, one coefficient at a time** (G-one, U-one, P-one, A-one). Step size, acceptance (overall, and the
    range over coefficients), iterations to MPSRF < 1.2 (64 chains), relative error, sd ratio to G-all (all cells /
    interface cells), error of the posterior mean against the truth. Answers: is projection as fast as averaging at
    the original blocking, and does skipping projection save anything?
@@ -177,19 +177,20 @@ either wasteful or too short.
 - **D2. Likelihood.** Settled: with the 512 observations, Figure 20's sigma_R = 1.609e-3 is matched to the noise.
 - **D3. Study B data.** Settled: the 32 x 32 grid-study data, which are Figure 20's 512-observation data, so the two
   appendix studies and the body's covariance-correction data sets share one problem.
-- **D4. Local modes.** 4 per subdomain (p = 64 = r, as the original study and the body's MSM 4 x 4). Figure 20 used
-  6 (p = 96).
-- **D5. One-coefficient step sizes.** One step size per coefficient (as the old study). Alternative: one shared.
+- **D4. Local modes.** Settled: 4 per subdomain (p = 64 = r, as the original study and the body's MSM 4 x 4).
+  Figure 20 used 6 (p = 96).
+- **D5. One-coefficient step sizes.** Settled: one step size shared by all coefficients, adapted so that the
+  overall acceptance is 50%. The per-coefficient acceptance rates are reported, not tuned.
 - **D7. All-at-once target.** 23% (the optimum fitted in experiment three) or 25% (the target stated in Section 3
   and used in experiment one and the variance recovery study). The difference is small near the optimum; 25% keeps
   one protocol across the paper.
-- **D6. Restart.** Production chains start from new prior draws (overdispersed, standard for MPSRF), not from the
-  pilot's end states.
+- **D6. Restart.** Settled: production chains start from new prior draws (overdispersed, standard for MPSRF), not
+  from the pilot's end states.
 
 ## 9. Risks
 
-- **R1.** At 50% acceptance some weakly informed coefficients hit the 0.95 step-size cap and accept more often.
-  Reported as is (the old study shows the same).
+- **R1.** With one shared step size, strongly informed coefficients accept less than 50% and weakly informed ones
+  more. The spread is reported in Table B1, and it is part of what the one-coefficient comparison measures.
 - **R2.** The averaged one-coefficient and one-subdomain arms carry a history-dependent state (Seiffert and
   Pereira 2025). Their MPSRF is still computed on the field's global coordinates, as before.
 - **R3.** The finer grids observe only 512 of their 4,096 or 16,384 cells, so the data do not grow with the grid.
