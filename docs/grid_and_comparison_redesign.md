@@ -56,7 +56,7 @@ locations, same noise vector on every grid.
 **Existing data.** `runs/msm_local_kle_2026-11/dd_end/l0.1/p/c_t2026` is the global 32 x 32 truth-2026 run with
 exactly these data (512 cells, epsilon = 0.0364, sigma_R = 1.609e-3). Locally we have only its summary and its
 posterior mean/sd fields (`post/fields.npz`); the chains are on Ganymede scratch. It used the 32 x 32 midpoint KLE,
-adapted to 25% (not 25%) during its first 50k-iteration pilot, and ran 1.5M iterations (MPSRF < 1.2 by about
+adapted to 25% during its first 50k-iteration pilot (the same target as now), and ran 1.5M iterations (MPSRF < 1.2 by about
 142k). With the new KLE (D1) it is a cross-check only: its posterior should be close to the new 32 x 32 run's, and
 its 142k crossing sets the iteration caps of section 6.
 
