@@ -65,7 +65,9 @@ def main(argv=None):
     m, n_iter = z.shape[0], f["acc"].shape[1]
     c64, _, _ = mpsrf_crossing(z, se)
     groups = [list(range(g, min(g + 8, m))) for g in range(0, m, 8) if min(g + 8, m) - g >= 2]
-    c8 = [mpsrf_crossing(z[g], se)[0] for g in groups]
+    r8 = [mpsrf_crossing(z[g], se) for g in groups]
+    c8 = [r[0] for r in r8]
+    last8 = [float(r[2][-1]) for r in r8]                  # final MPSRF of each 8-chain group
     c8v = [c for c in c8 if c is not None]
     S = A.Setup(st["n"], msm=st["kind"] != "global" or st["n"] == 32)   # 4 x 4 interface band for the sd ratio
     D = A.Data(S, st["eps"], st["sigma_r"])
@@ -80,10 +82,10 @@ def main(argv=None):
         per = []
     rel = f["relerr"][:, start:]
     post = dict(arm=f"{st['kind']}-{st['scan']}", n=st["n"], frozen_s=np.asarray(f["s"]).tolist(), n_iter=int(n_iter),
-                crossing_64=c64, crossing_8x8=c8,
+                crossing_64=c64, crossing_8x8=c8, final_mpsrf_8x8=last8,
                 crossing_8x8_median=float(np.median(c8v)) if c8v else None,
                 crossing_8x8_range=[min(c8v), max(c8v)] if c8v else None, n_groups_crossed=len(c8v),
-                acceptance=float(acc.mean()),
+                acceptance=float(acc.mean()), acceptance_window=float(acc[:, start:].mean()),
                 acceptance_groups_range=[min(per), max(per)] if per else None, acceptance_groups=per,
                 relerr_median=float(np.median(np.median(rel, 1))), window_start=start,
                 error_of_mean=float(np.sqrt(np.mean((mean - D.eta_true) ** 2))))

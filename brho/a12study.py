@@ -7,7 +7,11 @@ Problem (shared by both studies).
   * Global KLE: squared exponential, ell = 0.1, sigma^2 = 1, r = 64 modes, Nystrom on a fixed nq x nq
     Gauss-Legendre rule extended to the cell centres (brho.gridstudy.GridKle), so every grid samples the SAME
     64 eigenfunctions and theta* is the same continuous field on every grid.
-  * theta* = default_rng(2026).standard_normal(64); the noise vector is the next 512 normals of the same stream.
+  * Truth: the true log-permeability of Figure 20 (truth 2026, 32 x 32, midpoint-rule KLE of the dd_end study,
+    stored in TRUTH_FILE), projected onto this KLE: theta* = T^+ eta*_Fig20 (relative residual 0.17%).  T theta*
+    is then the same continuous field on every grid and equals Figure 20's field to 0.17% on 32 x 32.  (The
+    seed-2026 draw itself is NOT used: in this KLE's basis it is a different field.)  The noise vector is drawn
+    from default_rng(2026) after 64 discarded normals.
   * Observations: the 512 black cells ((I + J) even) of the 32 x 32 grid; on finer grids the fine cell closest
     to the centre of each of those cells (gridstudy.centre_cell_indices, base 32, lower-left tie break).
   * Noise (paper eq. (noise)): d = p*_obs + eps ||p*_obs|| / sqrt(M) xi, eps = 0.0364.
@@ -42,6 +46,7 @@ from .samplers import StepAdapter
 
 ELL, R, NQ, SEED = 0.1, 64, 40, 2026
 EPS = 0.0364
+TRUTH_FILE = "runs/msm_local_kle_2026-11/dd_end/l0.1/p/c_t2026/post/fields.npz"   # logk_true, 32 x 32, cell order
 BASE = 32                         # observation grid
 TARGET_ALL, TARGET_PART = 0.25, 0.50
 FIELDS = ("global", "raw", "proj", "smooth")
@@ -129,11 +134,21 @@ class Setup:
         return np.asarray(eta) @ self.Tpinv.T
 
 
+def theta_truth(setup, path=TRUTH_FILE):
+    """theta* = T^+ eta*, eta* the 32 x 32 true field of Figure 20 (same cell order as Darcy2D(32))."""
+    import os
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    eta = np.load(os.path.join(root, path))["logk_true"].ravel()
+    ref = setup if setup.n == 32 else Setup(32, setup.ell, setup.r, setup.nq, msm=False)
+    return ref.Tpinv @ eta
+
+
 class Data:
     def __init__(self, setup, eps=EPS, sigma_r=None, seed=SEED):
         self.S, self.eps, self.seed = setup, eps, seed
         rng = np.random.default_rng(seed)
-        self.theta_true = rng.standard_normal(setup.r)
+        rng.standard_normal(setup.r)                                   # keep the noise stream as before
+        self.theta_true = theta_truth(setup)
         self.idx = setup.obs
         self.M = len(self.idx)
         xi = rng.standard_normal(self.M)
