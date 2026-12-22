@@ -1,0 +1,186 @@
+# Redesign of the grid study and the interface-treatment comparison (Appendix A.12)
+
+Draft for review, 2026-12-22. Replaces the 16 x 16, ell = 0.2, r = 20, 2 x 2 studies of
+`docs/grid_arms_experiment.md` and `docs/paper_msm_experiment.md` in the paper's appendix.
+
+## 1. Why we are redoing them
+
+The paper now separates three things that the old appendix studies could not show:
+
+- **Blocking.** The original MSM (Ali et al. 2024) moved one or two local coefficients per proposal. The paper
+  shows that moving a whole subdomain, or every subdomain at once, is much faster, and that this blocking changes
+  the analysis (optimal acceptance rate, step size). The old smoothing study ran on a 2 x 2 partition with r = 20,
+  where localization is weakest, so it could not test this.
+- **Re-proving the speed-up.** The comparison should show that projection keeps the speed-up of the averaging
+  approach *at the original blocking* (one coefficient at a time), and then how much the newer blockings add.
+- **Number of chains.** Convergence counts depend on how many chains enter the MPSRF. We report 64 chains and
+  8 independent groups of 8 chains.
+
+Both studies move to the paper's main setting: the 32 x 32, ell = 0.1, r = 64 problem with truth 2026 (the
+covariance-correction data sets, Figure 20).
+
+## 2. Shared problem
+
+| Item | Setting | Status |
+|---|---|---|
+| Domain, forward model | unit square, p = 1 left, p = 0 right, no flow top and bottom | as Figure 20 |
+| Prior | squared exponential, ell = 0.1, sigma_Y^2 = 1, global KLE r = 64 | as Figure 20 |
+| KLE construction | Nystrom on a fixed Gauss-Legendre rule, extended to the cell centres of each grid (`build_kle(method="nystrom", nq=...)`, as `GridKle`) | **change**, see D1 |
+| Truth | theta* = `default_rng(2026).standard_normal(64)`, the same 64 coefficients on every grid | as Figure 20 |
+| Observations | 128 cells: on each grid, the cell closest to the centre of each cell of the 16 x 16 checkerboard (`centre_cell_indices`, lower-left tie break) | **change** from 512, as requested |
+| Noise | eq. (noise) of the paper with epsilon = 0.0364 | as Figure 20 |
+| Likelihood | eq. (likelihood) with sigma_R = epsilon / sqrt(128) = 3.217e-3 | see D2 |
+| Data seed | noise vector from the same stream as the truth (as `GridData`) | |
+
+## 3. Study A: grid study (global pCN only)
+
+**Grids.** 32 x 32, 64 x 64, 128 x 128 (3.2, 6.4, 12.8 cells per ell). Same field, same 128 observation
+locations, same noise vector on every grid.
+
+**Sampler.** Global pCN, all 64 coefficients at once, 64 chains.
+
+**Protocol** (same as Study B, section 4.3):
+1. Pilot: adapt one step size to 23% acceptance (20,000 iterations, chains from prior draws).
+2. Freeze beta = median over chains of the pilot's final step size.
+3. Production: restart 64 chains from new prior draws, run with the frozen beta, count MPSRF from iteration 0.
+
+**Outputs.**
+- **Figure (as current Fig. 23).** Reference log kappa and its pressure on the 128 x 128 grid, observation
+  locations marked.
+- **Figure (as current Fig. 24).** Posterior mean (top) and sd (bottom) of log kappa on the three grids, one
+  colour bar per row.
+- **Table (as current grid table, fixed-observation rows only).** Grid, cells per ell, observations, frozen beta,
+  acceptance, iterations to MPSRF < 1.2 (64 chains), mean posterior sd of theta, error of the posterior mean of
+  theta, ms per iteration.
+
+**Existing data.** `runs/msm_local_kle_2026-11/dd_end/l0.1/p/c_t2026` is the global 32 x 32 truth-2026 run, but it
+uses the 512-cell checkerboard and the 32 x 32 midpoint KLE. Locally we have only its summary and its posterior
+mean/sd fields (`post/fields.npz`); the chains are on Ganymede scratch. It is **not reusable** for the new design.
+It is a useful cross-check for the new 32 x 32 run (same truth, more data).
+
+## 4. Study B: interface treatments and blocking (32 x 32)
+
+### 4.1 Fields built from the local coefficients (MSM 4 x 4, 4 local modes per subdomain, p = 64)
+
+| Field | Definition |
+|---|---|
+| Unprojected | stitched field E c, discontinuous across interfaces |
+| Projected | T B c, B = T^+ E (Section 2.3 of the paper) |
+| Averaged | the smoothing of Ali et al.: every cell within H = ell/2 = 0.05 of an interior interface is replaced by the plain average of the field over the disc of radius 0.05 around it. One-coefficient and one-subdomain updates average the new field of the moving subdomain with the **stored** field of the others (history-dependent state, as in the original method) |
+
+On 32 x 32, h = 1/32, so the band is the 2 cells on each side of every interface and the averaging disc
+reaches about 1.6 cells.
+
+### 4.2 Arms (14)
+
+| Arm | Field | Update | Step sizes | Target AR |
+|---|---|---|---|---|
+| G-all | global KLE | all 64 at once | one | 23% |
+| G-one | global KLE | one coefficient at a time (cyclic) | one per coefficient | 40% |
+| U-all, P-all, A-all | unproj. / proj. / averaged | all 64 at once | one | 23% |
+| U-one, P-one, A-one | " | one coefficient at a time | one per coefficient | 40% |
+| U-sub1, P-sub1, A-sub1 | " | one subdomain (4 coefficients) at a time | **one shared** | 40% |
+| U-sub16, P-sub16, A-sub16 | " | one subdomain at a time | **one per subdomain** | 40% each |
+
+Cyclic order: subdomain-major for the local coefficients, eigenvalue order for the global ones.
+
+### 4.3 Adaptation and convergence protocol (all arms, both studies)
+
+1. **Pilot.** 64 chains from prior draws. Multiplicative `StepAdapter` toward the arm's target. Length: 20,000
+   iterations for all-at-once arms, 50,000 for one-coefficient and one-subdomain arms (each block is proposed
+   every 64 or 16 iterations). Step sizes capped at 0.95 (see risk R1).
+2. **Freeze.** Each step size = median over the 64 chains of its final pilot value.
+3. **Production.** Restart 64 chains from **new** prior draws with the frozen step sizes and no adaptation.
+4. **MPSRF.** The group's convention (`brho/mpsrf.py`): window from iteration 0, growing; state saved every 50
+   iterations; interpolated first crossing below 1.2. Computed on the **64 common global coordinates**
+   (L2 projection of the field onto the global KLE), so every arm is measured in the same space, plus each arm's
+   native state as a secondary column.
+5. **8 x 8 analysis.** Split the 64 production chains into 8 fixed groups of 8 (chains 1-8, 9-16, ...). Compute the
+   crossing for each group. Report the median and range of the 8 crossings next to the 64-chain crossing.
+6. **Posterior summaries.** From the second half of the production run after the 64-chain crossing.
+
+### 4.4 Results to report
+
+1. **Table B1, one coefficient at a time** (G-one, U-one, P-one, A-one). Step-size range, acceptance (mean and
+   range over coefficients), iterations to MPSRF < 1.2 (64 chains), relative error, sd ratio to G-all (all cells /
+   interface cells), error of the posterior mean against the truth. Answers: is projection as fast as averaging at
+   the original blocking, and does skipping projection save anything?
+2. **Table B2, all arms.** The same columns for all 14 arms (the current smoothing results table, extended).
+3. **Table B3, 8 x 8 chains.** For every arm: 64-chain crossing, and median (range) of the eight 8-chain crossings.
+4. **Table B4, local step sizes** of the three sub16 arms, shown as 4 x 4 grids matching the subdomain layout.
+5. **Figure (current Fig. 26, remade with the one-coefficient arms).** Posterior mean of log kappa (top) and its
+   difference from G-one (bottom) for G-one, U-one, P-one, A-one.
+6. **Figure (new, same layout, all-at-once arms).** G-all, U-all, P-all, A-all.
+7. **Figure (current Fig. 28, extended).** Posterior sd of log kappa of all 14 arms, one shared colour bar, laid
+   out by field (rows) and update (columns).
+8. **Figure (current Fig. 27, updated).** Iterations to MPSRF < 1.2 for all arms, with the 8 x 8 range as error bars.
+
+## 5. Code changes
+
+| Change | Where |
+|---|---|
+| Parameterise grid size, ell, r, partition, local modes, averaging radius (default ell/2) | `brho/msmpaper.py` (`PaperSetup`), `brho/gridstudy.py` (`GridSetup`) |
+| Separate noise level epsilon and likelihood level sigma_R | `GridData` (now one `eps` for both) |
+| 128 fixed observations at ell = 0.1 (centre cells of the 16 x 16 checkerboard) | `obs_index` (already exists as arm `fixed`) |
+| Per-arm acceptance target (23% / 40%) | `run_chain` (now a fixed `target=0.25`) |
+| Shared step size for subdomain blocks (`sub1`) besides one per block (`sub16`) | `run_chain` / `StepAdapter` groups |
+| Subdomain scan for the unprojected and projected fields | `EXPS` (now only for the averaged field) |
+| Pilot -> freeze -> restart from new prior draws | new driver, reusing the `step_from` mechanism of the dd_end runs |
+| 8 x 8 MPSRF split | post-processing (`run_paper_post.py`) |
+| Optional early stop (section 7) | driver |
+| Figures and tables of section 4.4 | `paper/` scripts, same styles as the current Figs. 23-28 |
+
+## 6. Compute (estimates, to be checked by a 1,000-iteration timing run per grid)
+
+Forward solve: about 1.0 ms (32 x 32, measured on `c_t2026`), 3.6 ms (64 x 64, measured at ell = 0.2),
+roughly 15-20 ms (128 x 128, extrapolated). One process per chain, 64 cores per job.
+
+| Job | Iterations per chain (cap) | Wall time per job (64 cores) |
+|---|---|---|
+| Grid 32 / 64 / 128, pilot + production | 20k + 300k | about 6 min / 20 min / 1.5-2 h |
+| Study B all-at-once arms (4) | 20k + 300k | about 6 min each |
+| Study B one-coefficient arms (4) | 50k + 2M | about 35 min each |
+| Study B subdomain arms (6) | 50k + 1M | about 18 min each |
+
+Iteration caps are guesses. The old 16 x 16 study needed 4x more iterations one coefficient at a time than all at
+once, with 20 coefficients. With 64 coefficients the factor may be larger. The early stop (section 7) removes
+most of the risk of a wrong cap.
+
+## 7. Early stopping: recommended
+
+Yes, it is worth implementing, mainly for the 128 x 128 grid and the one-coefficient arms, where a fixed cap is
+either wasteful or too short.
+
+- Run each chain in segments of 10,000 iterations. After each segment, the driver gathers the saved states of all
+  64 chains and computes the MPSRF curve in the 64 common coordinates.
+- Stop when the MPSRF has crossed 1.2 **and** the run has reached max(2 x crossing, crossing + 50,000)
+  iterations. The extra length guards against a transient dip below 1.2 and leaves post-crossing samples for the
+  posterior summaries (section 4.3, step 6).
+- The reported crossing is computed afterwards from the saved states exactly as now, so the stopping rule does not
+  change the number we report.
+- Requires a resumable chain state (RNG state, current coefficients, stored averaged field for the history-dependent
+  arms) and a per-job hard cap.
+
+## 8. Decisions for review
+
+- **D1. KLE.** Use the grid-independent Gauss-Legendre Nystrom KLE on all three grids, so the truth is the same
+  continuous field. Its 32 x 32 field differs slightly from Figure 20's midpoint-rule field. Alternative: keep the
+  midpoint KLE on 32 x 32 and interpolate to the finer grids.
+- **D2. Likelihood.** Keep the likelihood matched to the noise: sigma_R = 0.0364 / sqrt(128) = 3.217e-3. Keeping
+  Figure 20's number (1.609e-3, matched for 512 observations) would make the likelihood twice too narrow.
+- **D3. Study B data.** Use the grid study's 32 x 32 data (128 observations), so the two appendix studies share one
+  problem. Alternative: Figure 20's 512-observation data, as in the body.
+- **D4. Local modes.** 4 per subdomain (p = 64 = r, as the original study and the body's MSM 4 x 4). Figure 20 used
+  6 (p = 96).
+- **D5. One-coefficient step sizes.** One step size per coefficient (as the old study). Alternative: one shared.
+- **D6. Restart.** Production chains start from new prior draws (overdispersed, standard for MPSRF), not from the
+  pilot's end states.
+
+## 9. Risks
+
+- **R1.** At 40% acceptance some weakly informed coefficients hit the 0.95 step-size cap and accept more often.
+  Reported as is (the old study shows the same).
+- **R2.** The averaged one-coefficient and one-subdomain arms carry a history-dependent state (Seiffert and
+  Pereira 2025). Their MPSRF is still computed on the field's global coordinates, as before.
+- **R3.** 128 observations at ell = 0.1 are sparser than the body's 512, so posteriors are wider and differences
+  between arms may be smaller than in the body.
