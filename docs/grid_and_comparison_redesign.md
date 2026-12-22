@@ -1,6 +1,7 @@
 # Redesign of the grid study and the interface-treatment comparison (Appendix A.12)
 
-Draft for review, 2026-12-22. Replaces the 16 x 16, ell = 0.2, r = 20, 2 x 2 studies of
+Agreed design, 2026-12-22 (all decisions in section 8 settled). Implemented in `brho/a12study.py`,
+`experiments/run_a12.py`, `experiments/run_a12_post.py` and `cluster/slurm/a12_*.sbatch`. Replaces the 16 x 16, ell = 0.2, r = 20, 2 x 2 studies of
 `docs/grid_arms_experiment.md` and `docs/paper_msm_experiment.md` in the paper's appendix.
 
 ## 1. Why we are redoing them
@@ -73,18 +74,22 @@ its 142k crossing sets the iteration caps of section 6.
 On 32 x 32, h = 1/32, so the band is the 2 cells on each side of every interface and the averaging disc
 reaches about 1.6 cells.
 
-### 4.2 Arms (14)
+### 4.2 Arms (18)
 
 | Arm | Field | Update | Step sizes | Target AR |
 |---|---|---|---|---|
 | G-all | global KLE | all 64 at once | one | 25% (the 32 x 32 run of Study A) |
-| G-one | global KLE | one coefficient at a time (cyclic) | one shared | 50% |
+| G-one | global KLE | one coefficient at a time (cyclic) | **one shared** | 50% |
+| G-one64 | global KLE | one coefficient at a time | **one per coefficient** | 50% each |
 | U-all, P-all, A-all | unproj. / proj. / averaged | all 64 at once | one | 25% |
-| U-one, P-one, A-one | " | one coefficient at a time | one shared | 50% |
+| U-one, P-one, A-one | " | one coefficient at a time | **one shared** | 50% |
+| U-one64, P-one64, A-one64 | " | one coefficient at a time | **one per coefficient** | 50% each |
 | U-sub1, P-sub1, A-sub1 | " | one subdomain (4 coefficients) at a time | **one shared** | 50% |
 | U-sub16, P-sub16, A-sub16 | " | one subdomain at a time | **one per subdomain** | 50% each |
 
-Cyclic order: subdomain-major for the local coefficients, eigenvalue order for the global ones.
+Cyclic order: subdomain-major for the local coefficients, eigenvalue order for the global ones. The one-coefficient
+and one-subdomain updates each come in two versions, one step size shared by every block and one step size per
+block, to show whether a single step size can serve blocks that the data inform very unevenly.
 
 ### 4.3 Adaptation and convergence protocol (all arms, both studies)
 
@@ -106,17 +111,18 @@ one subdomain at a time), as in experiment one, and 25% for all-at-once samplers
 
 ### 4.4 Results to report
 
-1. **Table B1, one coefficient at a time** (G-one, U-one, P-one, A-one). Step size, acceptance (overall, and the
+1. **Table B1, one coefficient at a time** (G-one, U-one, P-one, A-one, and the one64 versions). Step size, acceptance (overall, and the
    range over coefficients), iterations to MPSRF < 1.2 (64 chains), relative error, sd ratio to G-all (all cells /
    interface cells), error of the posterior mean against the truth. Answers: is projection as fast as averaging at
-   the original blocking, and does skipping projection save anything?
-2. **Table B2, all arms.** The same columns for all 14 arms (the current smoothing results table, extended).
+   the original blocking, does skipping projection save anything, and does a step size per coefficient help?
+2. **Table B2, all arms.** The same columns for all 18 arms (the current smoothing results table, extended).
 3. **Table B3, 8 x 8 chains.** For every arm: 64-chain crossing, and median (range) of the eight 8-chain crossings.
-4. **Table B4, local step sizes** of the three sub16 arms, shown as 4 x 4 grids matching the subdomain layout.
+4. **Table B4, local step sizes** of the three sub16 arms, shown as 4 x 4 grids matching the subdomain layout,
+   with the range of the per-coefficient step sizes of the one64 arms.
 5. **Figure (current Fig. 26, remade with the one-coefficient arms).** Posterior mean of log kappa (top) and its
    difference from G-one (bottom) for G-one, U-one, P-one, A-one.
 6. **Figure (new, same layout, all-at-once arms).** G-all, U-all, P-all, A-all.
-7. **Figure (current Fig. 28, extended).** Posterior sd of log kappa of all 14 arms, one shared colour bar, laid
+7. **Figure (current Fig. 28, extended).** Posterior sd of log kappa of all 18 arms, one shared colour bar, laid
    out by field (rows) and update (columns).
 8. **Figure (current Fig. 27, updated).** Iterations to MPSRF < 1.2 for all arms, with the 8 x 8 range as error bars.
 
@@ -144,16 +150,24 @@ roughly 15-20 ms (128 x 128, extrapolated). One process per chain, 64 cores per 
 |---|---|---|
 | Grid 32 / 64 / 128, pilot + production | 20k + 300k (global crossed at 142k on these data) | about 6 min / 20 min / 1.5-2 h |
 | Study B all-at-once arms (3 MSM; G-all is the Study A run) | 20k + 300k | about 6 min each |
-| Study B one-coefficient arms (4) | 50k + 2M | about 35 min each |
+| Study B one-coefficient arms (8) | 50k + up to 4M | about 35-70 min each |
 | Study B subdomain arms (6) | 50k + 1M | about 18 min each |
 
 Iteration caps are guesses. The old 16 x 16 study needed 4x more iterations one coefficient at a time than all at
 once, with 20 coefficients. With 64 coefficients the factor may be larger. The early stop (section 7) removes
 most of the risk of a wrong cap.
 
-## 7. Early stopping: recommended
+### 6.1 Cluster plan
 
-Yes, it is worth implementing, mainly for the 128 x 128 grid and the one-coefficient arms, where a fixed cap is
+Four g1mig nodes on Ganymede 2. Every run is one job on one whole node (64 cores, one chain per core), so four
+runs at a time and Slurm queues the rest: 20 jobs (3 grid runs, 17 comparison arms; G-all is the 32 x 32 grid run).
+`cluster/slurm/make_a12_jobs.py` writes the scripts and `cluster/slurm/a12_submit_all.sh` submits them, with the
+comparison arms after grid-n32 (`--dependency=afterok`), whose fields are their reference for the sd ratios.
+Submit grid-n32 first and check its log: it is also the first test of the early stop on a converging run.
+
+## 7. Early stopping: implemented
+
+Implemented in `experiments/run_a12.py`. It is most useful for the 128 x 128 grid and the one-coefficient arms, where a fixed cap is
 either wasteful or too short.
 
 - Run each chain in segments of 10,000 iterations. After each segment, the driver gathers the saved states of all
@@ -179,8 +193,9 @@ either wasteful or too short.
   appendix studies and the body's covariance-correction data sets share one problem.
 - **D4. Local modes.** Settled: 4 per subdomain (p = 64 = r, as the original study and the body's MSM 4 x 4).
   Figure 20 used 6 (p = 96).
-- **D5. One-coefficient step sizes.** Settled: one step size shared by all coefficients, adapted so that the
-  overall acceptance is 50%. The per-coefficient acceptance rates are reported, not tuned.
+- **D5. One-coefficient step sizes.** Settled: both. The one arms share one step size, adapted so that the overall
+  acceptance is 50%, and report the per-coefficient acceptance rates. The one64 arms adapt one step size per
+  coefficient, each to 50%.
 - **D7. All-at-once target.** Settled: 25%, the target of Section 3, experiment one and the variance recovery
   study, so the paper uses one protocol throughout.
 - **D6. Restart.** Settled: production chains start from new prior draws (overdispersed, standard for MPSRF), not
@@ -189,7 +204,7 @@ either wasteful or too short.
 ## 9. Risks
 
 - **R1.** With one shared step size, strongly informed coefficients accept less than 50% and weakly informed ones
-  more. The spread is reported in Table B1, and it is part of what the one-coefficient comparison measures.
+  more. The spread is reported in Table B1, and the one64 arms show what tuning each coefficient gains.
 - **R2.** The averaged one-coefficient and one-subdomain arms carry a history-dependent state (Seiffert and
   Pereira 2025). Their MPSRF is still computed on the field's global coordinates, as before.
 - **R3.** The finer grids observe only 512 of their 4,096 or 16,384 cells, so the data do not grow with the grid.
