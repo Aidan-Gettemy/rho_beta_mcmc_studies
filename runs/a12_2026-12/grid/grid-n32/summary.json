@@ -1,0 +1,42 @@
+{
+ "settings": {
+  "n": 32,
+  "kind": "global",
+  "scan": "all",
+  "chains": 64,
+  "workers": 64,
+  "eps": 0.0364,
+  "sigma_r": null,
+  "pilot_iter": 20000,
+  "s0": 0.05,
+  "max_iter": 600000,
+  "segment": 10000,
+  "min_extra": 50000,
+  "no_early_stop": false,
+  "save_every": 50,
+  "field_every": 1000,
+  "seed0": 7,
+  "out": "runs/a12_2026-12/grid/grid-n32"
+ },
+ "frozen_s": [
+  0.025331556058866035
+ ],
+ "n_iter": 228246,
+ "crossing_64": 114123.0,
+ "stopped_early": true,
+ "sec": 761.4325437545776,
+ "data": {
+  "n": 32,
+  "ell": 0.1,
+  "r": 64,
+  "kle_energy": 0.9657749608096824,
+  "M": 512,
+  "eps": 0.0364,
+  "sigma_r": 0.0016086679271993956,
+  "sigma_p": 0.023300395520456943,
+  "seed": 2026,
+  "data_norm": 14.508851840529738,
+  "relerr_at_truth": 0.03868459869990465,
+  "phi_at_truth": 289.1434708991984
+ }
+}

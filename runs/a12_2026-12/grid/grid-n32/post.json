@@ -1,0 +1,28 @@
+{
+ "arm": "global-all",
+ "n": 32,
+ "frozen_s": [
+  0.025331556058866035
+ ],
+ "n_iter": 228246,
+ "crossing_64": 114123.0,
+ "crossing_8x8": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "crossing_8x8_median": null,
+ "crossing_8x8_range": null,
+ "n_groups_crossed": 0,
+ "acceptance": 0.2914379523628015,
+ "acceptance_groups_range": null,
+ "acceptance_groups": [],
+ "relerr_median": 0.0386926531791687,
+ "window_start": 171184,
+ "error_of_mean": 0.4697408825754166
+}
