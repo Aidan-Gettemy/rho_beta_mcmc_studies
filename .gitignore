@@ -30,3 +30,7 @@ runs/paper_msm_2026-11/*/chains.npz
 # Example-2 MSM study: raw chains and warm-up traces stay on the cluster (manifest, beta.json, summary.json, post/ are committed)
 runs/ex2_msm_*/*/chains/
 runs/ex2_msm_*/*/warmup.npz
+# A.12 redesign: raw chains and checkpoints stay on the cluster (pilot.json, summary.json, post.json, fields.npz are committed)
+runs/a12_2026-12/**/chains.npz
+runs/a12_2026-12/**/chains.tmp.npz
+runs/a12_2026-12/**/state.pkl*
