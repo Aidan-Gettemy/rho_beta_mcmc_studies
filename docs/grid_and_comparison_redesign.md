@@ -78,15 +78,18 @@ reaches about 1.6 cells.
 | Arm | Field | Update | Step sizes | Target AR |
 |---|---|---|---|---|
 | G-all | global KLE | all 64 at once | one | 23% (the 32 x 32 run of Study A) |
-| G-one | global KLE | one coefficient at a time (cyclic) | one per coefficient | 40% |
+| G-one | global KLE | one coefficient at a time (cyclic) | one per coefficient | 50% |
 | U-all, P-all, A-all | unproj. / proj. / averaged | all 64 at once | one | 23% |
-| U-one, P-one, A-one | " | one coefficient at a time | one per coefficient | 40% |
-| U-sub1, P-sub1, A-sub1 | " | one subdomain (4 coefficients) at a time | **one shared** | 40% |
-| U-sub16, P-sub16, A-sub16 | " | one subdomain at a time | **one per subdomain** | 40% each |
+| U-one, P-one, A-one | " | one coefficient at a time | one per coefficient | 50% |
+| U-sub1, P-sub1, A-sub1 | " | one subdomain (4 coefficients) at a time | **one shared** | 50% |
+| U-sub16, P-sub16, A-sub16 | " | one subdomain at a time | **one per subdomain** | 50% each |
 
 Cyclic order: subdomain-major for the local coefficients, eigenvalue order for the global ones.
 
 ### 4.3 Adaptation and convergence protocol (all arms, both studies)
+
+Targets follow Section 3 of the paper: 50% for every sampler that updates part of the state (one coefficient or
+one subdomain at a time), as in experiment one, and a low target for all-at-once samplers (see D7).
 
 1. **Pilot.** 64 chains from prior draws. Multiplicative `StepAdapter` toward the arm's target. Length: 20,000
    iterations for all-at-once arms, 50,000 for one-coefficient and one-subdomain arms (each block is proposed
@@ -177,12 +180,15 @@ either wasteful or too short.
 - **D4. Local modes.** 4 per subdomain (p = 64 = r, as the original study and the body's MSM 4 x 4). Figure 20 used
   6 (p = 96).
 - **D5. One-coefficient step sizes.** One step size per coefficient (as the old study). Alternative: one shared.
+- **D7. All-at-once target.** 23% (the optimum fitted in experiment three) or 25% (the target stated in Section 3
+  and used in experiment one and the variance recovery study). The difference is small near the optimum; 25% keeps
+  one protocol across the paper.
 - **D6. Restart.** Production chains start from new prior draws (overdispersed, standard for MPSRF), not from the
   pilot's end states.
 
 ## 9. Risks
 
-- **R1.** At 40% acceptance some weakly informed coefficients hit the 0.95 step-size cap and accept more often.
+- **R1.** At 50% acceptance some weakly informed coefficients hit the 0.95 step-size cap and accept more often.
   Reported as is (the old study shows the same).
 - **R2.** The averaged one-coefficient and one-subdomain arms carry a history-dependent state (Seiffert and
   Pereira 2025). Their MPSRF is still computed on the field's global coordinates, as before.
