@@ -1401,3 +1401,28 @@ Finish stages 1 to 8, write the first paper, then run Stage 9 (paper replication
 - A.9: `a9_references.png`, truths 2026, 2027, 2028 (ell 0.1). Checked: the variance recovery study's truth (d4 / d6 runs, data seed 2026) is the same log-kappa field as truth 2026; only the noise and the likelihood differ.
 - A.10 grid: `a10_grid_reference.png` (64x64), `a10_grid_posteriors.png` (mean and sd on the three grids, shared colour bars), `a10_grid_table.tex` (both observation arms, with ms per iteration = seconds per chain / 100,000: 0.23, 1.01, 3.59 on 16, 32, 64).
 - A.10 smoothing (`runs/paper_msm_2026-11`): `a10_smooth_{reference,means,conv,sd}.png`, `a10_smooth_table.tex`; arms renamed E0-E7 -> Global / MSM unprojected / projected / smoothed with the update (all at once, one coefficient, one subdomain). Interface band for the sd ratio: cells within 0.1 of an interface (112 of 256), as in the smoothing.
+
+## 2026-12-22 - A.12 redesign: grid study and interface/blocking comparison (submitted)
+
+- Design: `docs/grid_and_comparison_redesign.md`. Code: `brho/a12study.py`, `experiments/run_a12.py`, `experiments/run_a12_post.py`; jobs from `cluster/slurm/make_a12_jobs.py`.
+- Problem: Figure 20's true field (truth 2026) projected onto a grid-independent Gauss-Legendre Nyström KLE (ell = 0.1, r = 64, 96.6% energy; 0.17% residual), 512 observations at the black cells of the 32 x 32 chessboard (same locations on 64 x 64 and 128 x 128), eps = 0.0364, sigma_R = 1.609e-3. On 32 x 32: relative error at the truth 0.03869, Phi at the truth 289.26 (as Figure 20).
+- First trial (seed-2026 draw as the truth, discarded): the draw is a different field in the new KLE basis (correlation -0.24 with Figure 20's). It did confirm the protocol: pilot beta 0.0253 at 25.7%, 64-chain MPSRF < 1.2 at 114,123, early stop at 228,246, 13 min; none of the 8-chain groups crossed by then. Fixed in PR #339.
+- Submitted 2026-12-22 13:48 with `PART=cpu-preempt cluster/slurm/a12_submit_all.sh` (comparison arms depend on grid-n32). Job IDs:
+  grid-n32 4348893, grid-n64 4348894, grid-n128 4348895,
+  G-one 4348896, G-one64 4348897,
+  U-all 4348898, U-one 4348899, U-one64 4348900, U-sub1 4348901, U-sub16 4348902,
+  P-all 4348903, P-one 4348904, P-one64 4348905, P-sub1 4348906, P-sub16 4348907,
+  A-all 4348908, A-one 4348909, A-one64 4348910, A-sub1 4348911, A-sub16 4348912.
+- Results: pushed per run to `results/a12-*` branches (pilot.json, summary.json, post.json, fields.npz); raw chains stay on the cluster.
+## 2026-12-22 - A.12 round 1 results and round 2 (submitted)
+
+- Round 1 (truth fixed, PR #339): all 20 runs finished on cpu-preempt except grid-n128. Results in `runs/a12_2026-12/` (PR #342). Checks: the 32 x 32 posterior reproduces Figure 20's global run (mean within 0.06 posterior sd, sd ratio 1.006); 64 x 64 against 32 x 32: mean within 0.12 sd, sd ratio 0.98.
+- Findings (64-chain MPSRF < 1.2): all at once U/P/A 88k/88k/105k; one subdomain 85k-143k; one coefficient 240k-352k (step per coefficient) and 607k-1.08M (shared step); G-one did not cross in 4M, G-one64 1.18M. Averaging is fastest at the one-coefficient blocking; projection gives the posterior mean closest to global (0.63 global sd against 1.0-1.2). Every MSM field loses variance (sd ratio 0.72-0.79).
+- Problems found: (1) the pilot froze at the median over chains, which lands on the adapter's x1.25 lattice (grid-n32 0.0202 at 29.5%, grid-n64 0.0253 at 20.7%, grid-n128 0.0202); (2) the 64-chain early stop is too short for most 8-chain groups to cross; (3) per-subdomain steps at 50% were slower than one shared step, because 50% is above the optimum for 4-coefficient blocks (experiment three: 0.39), and the shared step put the most informed subdomains at 32-38% with 1.4-2.8x larger expected jumps.
+- Round 2 (PR #343, #345): lattice-free freeze (geometric mean over chains of the second-half pilot average), `--stop-groups` (continue until all 8-chain groups cross, at most 4x the 64-chain crossing), one-subdomain arms at 39% in new `-t39` folders. grid-n128 round 1 cancelled (4348895) and rerun.
+- Submitted 2026-12-22 19:50 on g1mig (`cluster/slurm/a12_round2_submit.sh`), job IDs:
+  grid-n32 4351742, grid-n64 4351743, grid-n128 4351767 (`a12r2_grid-n128.sbatch`),
+  U-sub1-t39 4351744, U-sub16-t39 4351745, P-sub1-t39 4351746, P-sub16-t39 4351747, A-sub1-t39 4351748, A-sub16-t39 4351749,
+  resumed with --stop-groups: G-one64 4351750, U-all 4351751, U-one 4351752, U-one64 4351753, U-sub1 4351754, U-sub16 4351755,
+  P-all 4351756, P-one 4351757, P-one64 4351758, P-sub1 4351759, P-sub16 4351760,
+  A-all 4351761, A-one 4351762, A-one64 4351763, A-sub1 4351764, A-sub16 4351765.
