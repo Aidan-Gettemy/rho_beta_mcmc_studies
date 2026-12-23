@@ -115,8 +115,10 @@ def main(argv=None):
             f = np.load(os.path.join(a.out, "chains.npz"))
             for k in acc:
                 if k in f.files:
-                    for ch in range(a.chains):
-                        acc[k][ch].append(f[k][ch])
+                    arr = f[k]              # read once: each f[k] re-reads the whole array, and a per-chain
+                    for ch in range(a.chains):  # f[k][ch] would keep one full copy alive per chain (64x memory)
+                        acc[k][ch].append(arr[ch])
+                    del arr
             z = np.stack([np.concatenate(acc["z"][ch]) for ch in range(a.chains)])
             if not a.no_early_stop:
                 c64, st_new = stop_point(z, a.save_every, a, a.chains)
