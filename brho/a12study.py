@@ -209,7 +209,7 @@ def init_state(setup, data, kind, scan, seed0, chain, s):
     eta = setup.field(kind, c)
     phi, rel = data.potential(eta)
     return dict(kind=kind, scan=scan, it=0, c=c, eta=eta, phi=phi, rel=rel, s=np.array(s, float),
-                rng=rng.bit_generator.state, ad=None)
+                rng=rng.bit_generator.state, ad=None, target=target_of(scan))
 
 
 def run_segment(setup, data, st, n_iter, n_adapt=0, save_every=50, field_every=1000, s_min=1e-4):
@@ -222,7 +222,8 @@ def run_segment(setup, data, st, n_iter, n_adapt=0, save_every=50, field_every=1
     history = kind == "smooth" and scan != "all"
     rng = np.random.Generator(np.random.PCG64())
     rng.bit_generator.state = st["rng"]
-    ad = StepAdapter(list(st["s"]), targets=[target_of(scan)] * ns, every=max(100, 50 * ng), s_min=s_min)
+    ad = StepAdapter(list(st["s"]), targets=[st.get("target", target_of(scan))] * ns, every=max(100, 50 * ng),
+                     s_min=s_min)
     if st["ad"] is not None:
         ad.acc, ad.n, ad.win = (np.array(st["ad"][0]), np.array(st["ad"][1]), st["ad"][2])
     c, eta, phi, rel, it0 = st["c"].copy(), st["eta"].copy(), st["phi"], st["rel"], st["it"]
