@@ -1,0 +1,32 @@
+{
+ "settings": {
+  "n": 32,
+  "kind": "proj",
+  "scan": "coord",
+  "chains": 64,
+  "workers": 64,
+  "eps": 0.0364,
+  "sigma_r": null,
+  "pilot_iter": 50000,
+  "s0": 0.3,
+  "max_iter": 4000000,
+  "segment": 10000,
+  "min_extra": 50000,
+  "no_early_stop": false,
+  "save_every": 50,
+  "field_every": 1000,
+  "seed0": 7,
+  "out": "runs/a12_2026-12/compare/P-one"
+ },
+ "frozen_s": [
+  0.336
+ ],
+ "s_final_min": [
+  0.26785714285714285
+ ],
+ "s_final_max": [
+  0.3360000000000001
+ ],
+ "acc_second_half": 0.501005625,
+ "sec": 169.8930037021637
+}

@@ -1,0 +1,42 @@
+{
+ "arm": "proj-all",
+ "n": 32,
+ "frozen_s": [
+  0.025331556058866035
+ ],
+ "n_iter": 176528,
+ "crossing_64": 88264.0,
+ "crossing_8x8": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "final_mpsrf_8x8": [
+  1.2851933869539791,
+  1.286849608764729,
+  1.3773542514011623,
+  1.3747184832579342,
+  1.3133556189547193,
+  1.34676224597527,
+  1.3530815803165466,
+  1.2981458023120178
+ ],
+ "crossing_8x8_median": null,
+ "crossing_8x8_range": null,
+ "n_groups_crossed": 0,
+ "acceptance": 0.26306883681342336,
+ "acceptance_window": 0.2614266575274177,
+ "acceptance_groups_range": null,
+ "acceptance_groups": [],
+ "relerr_median": 0.038761306554079056,
+ "window_start": 132396,
+ "error_of_mean": 0.5444788345944603,
+ "sd_ratio_all": 0.7308046543862803,
+ "sd_ratio_interface": 0.6995769017899918,
+ "mean_diff_over_ref_sd": 0.6313709542862652
+}

@@ -1,0 +1,39 @@
+{
+ "arm": "global-all",
+ "n": 32,
+ "frozen_s": [
+  0.020194161398968458
+ ],
+ "n_iter": 301398,
+ "crossing_64": 150699.0,
+ "crossing_8x8": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "final_mpsrf_8x8": [
+  1.3766483487390713,
+  1.346592495745031,
+  1.3722891745015204,
+  1.4108855624489691,
+  1.3362806117410224,
+  1.2959870838450511,
+  1.3521386289390147,
+  1.353598256200365
+ ],
+ "crossing_8x8_median": null,
+ "crossing_8x8_range": null,
+ "n_groups_crossed": 0,
+ "acceptance": 0.2948167269689912,
+ "acceptance_window": 0.2949187126741871,
+ "acceptance_groups_range": null,
+ "acceptance_groups": [],
+ "relerr_median": 0.03859024494886398,
+ "window_start": 226048,
+ "error_of_mean": 0.4089782985263222
+}

@@ -1,0 +1,42 @@
+{
+ "settings": {
+  "n": 32,
+  "kind": "global",
+  "scan": "coord",
+  "chains": 64,
+  "workers": 64,
+  "eps": 0.0364,
+  "sigma_r": null,
+  "pilot_iter": 50000,
+  "s0": 0.3,
+  "max_iter": 4000000,
+  "segment": 10000,
+  "min_extra": 50000,
+  "no_early_stop": false,
+  "save_every": 50,
+  "field_every": 1000,
+  "seed0": 7,
+  "out": "runs/a12_2026-12/compare/G-one"
+ },
+ "frozen_s": [
+  0.3360000000000001
+ ],
+ "n_iter": 4000000,
+ "crossing_64": null,
+ "stopped_early": false,
+ "sec": 14830.966374635696,
+ "data": {
+  "n": 32,
+  "ell": 0.1,
+  "r": 64,
+  "kle_energy": 0.9657749608096824,
+  "M": 512,
+  "eps": 0.0364,
+  "sigma_r": 0.0016086679271993956,
+  "sigma_p": 0.01892575803070736,
+  "seed": 2026,
+  "data_norm": 11.782477904468733,
+  "relerr_at_truth": 0.03869229568228216,
+  "phi_at_truth": 289.25854271999043
+ }
+}

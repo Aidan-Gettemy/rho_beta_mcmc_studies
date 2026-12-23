@@ -1,0 +1,42 @@
+{
+ "arm": "raw-all",
+ "n": 32,
+ "frozen_s": [
+  0.025331556058866035
+ ],
+ "n_iter": 176630,
+ "crossing_64": 88315.0,
+ "crossing_8x8": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "final_mpsrf_8x8": [
+  1.3384083265517355,
+  1.3506663618039543,
+  1.268555650662399,
+  1.2964858909065011,
+  1.2512198009642084,
+  1.3089597114529141,
+  1.3123605609705093,
+  1.3832121903728363
+ ],
+ "crossing_8x8_median": null,
+ "crossing_8x8_range": null,
+ "n_groups_crossed": 0,
+ "acceptance": 0.25159496546453036,
+ "acceptance_window": 0.24853367453236105,
+ "acceptance_groups_range": null,
+ "acceptance_groups": [],
+ "relerr_median": 0.03901518136262894,
+ "window_start": 132472,
+ "error_of_mean": 0.702336896755791,
+ "sd_ratio_all": 0.785167041667489,
+ "sd_ratio_interface": 0.8152872325606558,
+ "mean_diff_over_ref_sd": 1.1042700550138047
+}
