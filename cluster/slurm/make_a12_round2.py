@@ -37,6 +37,9 @@ grid.append(job("grid-n32", "rerun, lattice-free freeze (also G-all)", 32, "glob
                 fresh=True, sub="grid", ref=False))
 grid.append(job("grid-n64", "rerun, lattice-free freeze", 64, "global", "all", 1500000, "12:00:00", "96G",
                 fresh=True, sub="grid", ref=False))
+# grid-n128: only if its round-1 step size froze off target (check its log); submit by hand, not in the submit script
+job("grid-n128", "rerun, lattice-free freeze", 128, "global", "all", 1500000, "24:00:00", "128G",
+    fresh=True, sub="grid", ref=False)
 for f, F in (("raw", "U"), ("proj", "P"), ("smooth", "A")):
     for scan, sname in (("sub1", "shared step"), ("sub16", "step per subdomain")):
         rest.append(job(f"{F}-{scan}-t39", f"{f} field, one subdomain at a time, {sname}, target 39%", 32, f, scan,
