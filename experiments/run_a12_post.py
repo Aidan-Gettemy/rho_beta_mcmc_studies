@@ -52,6 +52,23 @@ def field_moments(S, kind, scan, f, start, chunk=2000):
     return mean, np.sqrt(np.maximum(s2 / n - mean ** 2, 0.0) * n / (n - 1))
 
 
+def jump_sizes(S, kind, scan, f, start, acc, grp):
+    """Expected jump size per iteration (one forward solve), from the step sizes, the acceptance rates over the
+    posterior window and the block sizes:  prior units  mean_g AR_g beta_g^2 |g|,
+    posterior units  mean_g AR_g beta_g^2 sum_{j in g} 1 / var_j, var_j the posterior variance of native coordinate j
+    (theta for the global KLE, the local coefficients c for MSM).  pCN moves each coordinate of an accepted block by
+    about beta in prior units; the proxy ignores the shrink term and any dependence of acceptance on the draw."""
+    c = f["c"][:, -(-start // int(f["save_every"])):].astype(float)
+    var = c.reshape(-1, c.shape[-1]).var(0, ddof=1)
+    groups, sidx = A.groups_of(scan, S, c.shape[-1], kind)
+    beta = np.asarray(f["s"], float)
+    a = acc[:, start:]; g = grp[:, start:]
+    ar = [float(a[g == k].mean()) for k in range(len(groups))] if len(groups) > 1 else [float(a.mean())]
+    jp = np.mean([ar[k] * beta[sidx[k]] ** 2 * len(groups[k]) for k in range(len(groups))])
+    jq = np.mean([ar[k] * beta[sidx[k]] ** 2 * np.sum(1.0 / var[groups[k]]) for k in range(len(groups))])
+    return float(jp), float(jq), var
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dir", required=True)
@@ -81,6 +98,7 @@ def main(argv=None):
     else:
         per = []
     rel = f["relerr"][:, start:]
+    jp, jq, var = jump_sizes(S, st["kind"], st["scan"], f, start, acc, grp)
     post = dict(arm=f"{st['kind']}-{st['scan']}", n=st["n"], frozen_s=np.asarray(f["s"]).tolist(), n_iter=int(n_iter),
                 crossing_64=c64, crossing_8x8=c8, final_mpsrf_8x8=last8,
                 crossing_8x8_median=float(np.median(c8v)) if c8v else None,
@@ -88,6 +106,9 @@ def main(argv=None):
                 acceptance=float(acc.mean()), acceptance_window=float(acc[:, start:].mean()),
                 acceptance_groups_range=[min(per), max(per)] if per else None, acceptance_groups=per,
                 relerr_median=float(np.median(np.median(rel, 1))), window_start=start,
+                jump_prior=jp, jump_posterior=jq, posterior_sd_native_median=float(np.median(np.sqrt(var))),
+                block_size={"all": None, "coord": 1, "coord64": 1, "sub1": S.local_dim if hasattr(S, "local_dim") else None,
+                            "sub16": S.local_dim if hasattr(S, "local_dim") else None}[st["scan"]],
                 error_of_mean=float(np.sqrt(np.mean((mean - D.eta_true) ** 2))))
     if a.ref:
         r = np.load(os.path.join(a.ref, "fields.npz"))

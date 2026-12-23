@@ -1,0 +1,47 @@
+exp,method,update,k,beta,ar,beta_exp,jump_prior,jump_post,source
+1,Global pCN,all at once,64,0.0342,0.255,0.04275736694830799,0.0190885248,,tab:ex2-body
+1,Global pCN,blocks of 16,16,0.068,0.502,,0.037139968,,tab:ex2-body
+1,Global pCN,blocks of 4,4,0.1615,0.51,,0.053207790000000005,,tab:ex2-body
+1,Global pCN,one coefficient,1,0.4981,0.513,,0.12727715193,,tab:ex2-body
+1,MSM 2x2,all at once,64,0.0353,0.257,0.045680333935864306,0.020495688319999997,,tab:ex2-body
+1,MSM 2x2,one subdomain,16,0.0427,0.504,0.05070721354964214,0.014703010560000002,,tab:ex2-body
+1,MSM 2x2,one coefficient,1,0.5038,0.507,,0.12868392108,,tab:ex2-body
+1,MSM 4x4,all at once,64,0.0402,0.255,0.05210323950531521,0.0263737728,,tab:ex2-body
+1,MSM 4x4,one subdomain,4,0.1223,0.503,0.14509670694789562,0.030094067480000004,,tab:ex2-body
+1,MSM 4x4,one coefficient,1,0.4906,0.505,,0.12154762179999999,,tab:ex2-body
+"2, r=32",Global pCN,all at once,32,0.063,0.23,0.04557141271988063,0.029211840000000003,,"tab:ex2-msm-settings, tab:ex2-results"
+"2, r=32",MSM 2x2,one subdomain,8,0.17,0.21,0.11732279616387621,0.048552000000000005,,"tab:ex2-msm-settings, tab:ex2-results"
+"2, r=32",MSM 4x4,one subdomain,2,0.22,0.55,0.1246770628912712,0.05324,,"tab:ex2-msm-settings, tab:ex2-results"
+"2, r=64",Global pCN,all at once,64,0.05,0.23,0.04557141271988063,0.036800000000000006,,"tab:ex2-msm-settings, tab:ex2-results"
+"2, r=64",MSM 2x2,one subdomain,16,0.14,0.18,0.12832727533752167,0.056448000000000005,,"tab:ex2-msm-settings, tab:ex2-results"
+"2, r=64",MSM 4x4,one subdomain,4,0.35,0.24,0.306992632766075,0.11759999999999998,,"tab:ex2-msm-settings, tab:ex2-results"
+"2, r=64",MSM 8x8,one subdomain,1,0.56,0.49,0.5061275483922635,0.15366400000000002,,"tab:ex2-msm-settings, tab:ex2-results"
+"2, r=128",Global pCN,all at once,128,0.053,0.23,0.04557141271988063,0.08269696,,"tab:ex2-msm-settings, tab:ex2-results"
+"2, r=128",MSM 2x2,one subdomain,32,0.19,0.1,0.16853472661720176,0.11552000000000001,,"tab:ex2-msm-settings, tab:ex2-results"
+"2, r=128",MSM 4x4,one subdomain,8,0.39,0.19,0.35511441050234593,0.231192,,"tab:ex2-msm-settings, tab:ex2-results"
+"2, r=128",MSM 8x8,one subdomain,2,0.8,0.33,0.8010907500139405,0.4224000000000001,,"tab:ex2-msm-settings, tab:ex2-results"
+3,Global pCN,all at once,64,0.05,0.19,0.05063996311172635,0.030400000000000007,,tab:msm-comparison
+3,MSM 2x2,all at once,64,0.055,0.19,0.05437569809537829,0.036784,,tab:msm-comparison
+3,MSM 2x2,one subdomain,16,0.09,0.3,0.09104195731491747,0.03888,,tab:msm-comparison
+3,MSM 4x4,all at once,64,0.056,0.23,0.05553237724881629,0.04616192000000001,,tab:msm-comparison
+3,MSM 4x4,one subdomain,4,0.2,0.39,0.2023753190960217,0.06240000000000001,,tab:msm-comparison
+3,MSM 8x8,all at once,64,0.084,0.2,0.08364242908118895,0.09031680000000002,,tab:msm-comparison
+3,MSM 8x8,one subdomain,1,0.635,0.41,0.64076227855614,0.16532225,,tab:msm-comparison
+A.12,Global pCN,all at once,64,0.020194161398968458,0.2949187126741871,0.038692069605460636,0.007697220883203516,,G-all
+A.12,Global pCN,"one coef., shared step",1,0.3360000000000001,0.484049796875,,0.05460011121600003,,G-one
+A.12,Global pCN,"one coef., step per coef.",1,0.055-0.950,0.5067813756173316,,0.11161632238668204,,G-one64
+A.12,MSM 4x4 unprojected,all at once,64,0.025331556058866035,0.24853367453236105,0.05296326842938005,0.010206784641704453,,U-all
+A.12,MSM 4x4 unprojected,"one coef., shared step",1,0.3360000000000001,0.48193288301341547,,0.05434743893377686,,U-one
+A.12,MSM 4x4 unprojected,"one coef., step per coef.",1,0.055-0.950,0.5133588410230749,,0.10374910418054761,,U-one64
+A.12,MSM 4x4 unprojected,"one subdomain, shared step, 50%",4,0.07700252788361667,0.514501947919258,0.1399400480770643,0.012194738856547434,,U-sub1
+A.12,MSM 4x4 unprojected,"one subdomain, step per subd., 50%",4,0.039-0.152,0.5086778546300579,,0.017429636533246598,,U-sub16
+A.12,MSM 4x4 projected,all at once,64,0.025331556058866035,0.2614266575274177,0.05126566607210912,0.010736273859080372,,P-all
+A.12,MSM 4x4 projected,"one coef., shared step",1,0.336,0.48708407872438336,,0.054978269804115874,,P-one
+A.12,MSM 4x4 projected,"one coef., step per coef.",1,0.055-0.950,0.5105665154980067,,0.11004099359176206,,P-one64
+A.12,MSM 4x4 projected,"one subdomain, shared step, 50%",4,0.07700252788361667,0.5088522239237561,0.14245952039260326,0.012065585282161062,,P-sub1
+A.12,MSM 4x4 projected,"one subdomain, step per subd., 50%",4,0.049-0.152,0.5009665804445,,0.015515275027762145,,P-sub16
+A.12,MSM 4x4 averaged,all at once,64,0.025331556058866035,0.25629496616548497,0.051933117669927184,0.010525525481913791,,A-all
+A.12,MSM 4x4 averaged,"one coef., shared step",1,0.336,0.5138294933114609,,0.057940334691744484,,A-one
+A.12,MSM 4x4 averaged,"one coef., step per coef.",1,0.055-0.950,0.5211729742338035,,0.14260730844662567,,A-one64
+A.12,MSM 4x4 averaged,"one subdomain, shared step, 50%",4,0.09659197097720877,0.46957627268026697,0.16072006528728816,0.017505104680252133,,A-sub1
+A.12,MSM 4x4 averaged,"one subdomain, step per subd., 50%",4,0.039-0.191,0.5091305877381558,,0.022376050144604462,,A-sub16
