@@ -37,13 +37,33 @@ def _init(n, msm, eps, sigma_r):
 
 
 def _fresh(job):
-    kind, scan, seed0, chain, s = job
-    return A.init_state(_G["S"], _G["D"], kind, scan, seed0, chain, s)
+    kind, scan, seed0, chain, s, target = job
+    st = A.init_state(_G["S"], _G["D"], kind, scan, seed0, chain, s)
+    if target is not None:
+        st["target"] = target
+    return st
 
 
 def _seg(job):
     st, n_iter, n_adapt, save_every, field_every = job
     return A.run_segment(_G["S"], _G["D"], st, n_iter, n_adapt, save_every, field_every)
+
+
+def stop_point(z, save_every, a, m):
+    """(64-chain crossing, iteration to stop at), or (None, None) before the 64-chain crossing.
+    Base rule: max(2 x crossing, crossing + min_extra).  With --stop-groups, keep going while any 8-chain group
+    has not crossed, up to group_cap x the 64-chain crossing; once all have crossed, the base rule applies."""
+    c64 = mpsrf_crossing(z, save_every)[0]
+    if c64 is None:
+        return None, None
+    stop = max(2 * c64, c64 + a.min_extra)
+    if a.stop_groups:
+        c8 = [mpsrf_crossing(z[g:g + 8], save_every)[0] for g in range(0, m, 8)]
+        if any(c is None for c in c8):
+            stop = max(stop, a.group_cap * c64)
+        else:
+            stop = max(stop, max(c8))
+    return c64, int(min(a.max_iter, stop))
 
 
 def mpsrf_crossing(z, save_every):
@@ -67,6 +87,11 @@ def main(argv=None):
     ap.add_argument("--segment", type=int, default=10000)
     ap.add_argument("--min-extra", type=int, default=50000, help="stop at max(2 x crossing, crossing + this)")
     ap.add_argument("--no-early-stop", action="store_true")
+    ap.add_argument("--target", type=float, default=None,
+                    help="acceptance target (default 0.25 all at once, 0.50 partial updates)")
+    ap.add_argument("--stop-groups", action="store_true",
+                    help="also wait until all 8-chain groups cross, up to --group-cap x the 64-chain crossing")
+    ap.add_argument("--group-cap", type=float, default=4.0)
     ap.add_argument("--save-every", type=int, default=50)
     ap.add_argument("--field-every", type=int, default=1000)
     ap.add_argument("--seed0", type=int, default=7)
@@ -92,6 +117,11 @@ def main(argv=None):
                 if k in f.files:
                     for ch in range(a.chains):
                         acc[k][ch].append(f[k][ch])
+            z = np.stack([np.concatenate(acc["z"][ch]) for ch in range(a.chains)])
+            if not a.no_early_stop:
+                c64, st_new = stop_point(z, a.save_every, a, a.chains)
+                if st_new is not None:
+                    crossing, stop_at = c64, max(st_new, done)
             print(f"resumed at {done} iterations (crossing {crossing}, stop at {stop_at})", flush=True)
         else:
             if os.path.exists(os.path.join(a.out, "pilot.json")):
@@ -99,10 +129,13 @@ def main(argv=None):
                 print("pilot found: frozen step sizes", np.round(frozen, 4), flush=True)
             else:
                 # ---------------- pilot
-                sts = pool.map(_fresh, [(a.kind, a.scan, a.seed0, ch, [a.s0] * n_steps) for ch in range(a.chains)])
+                sts = pool.map(_fresh, [(a.kind, a.scan, a.seed0, ch, [a.s0] * n_steps, a.target) for ch in range(a.chains)])
                 res = pool.map(_seg, [(st, a.pilot_iter, a.pilot_iter, a.save_every, a.field_every) for st in sts])
                 s_final = np.array([r[1]["s"] for r in res])                     # (m, n_steps)
-                frozen = np.median(s_final, 0)
+                # freeze at the geometric mean over chains of each chain's step size averaged (in log) over the
+                # second half of the pilot: not tied to the adapter's x1.25 lattice, unlike a median
+                logs = np.array([np.log(r[0]["s_hist"][len(r[0]["s_hist"]) // 2:]).mean(0) for r in res])
+                frozen = np.exp(logs.mean(0))
                 half = a.pilot_iter // 2
                 pilot = dict(settings=vars(a), frozen_s=frozen.tolist(), s_final_min=s_final.min(0).tolist(),
                              s_final_max=s_final.max(0).tolist(),
@@ -112,7 +145,7 @@ def main(argv=None):
                 print("pilot done: frozen step sizes", np.round(frozen, 4), "acc", round(pilot["acc_second_half"], 3),
                       flush=True)
             # ---------------- production from new prior draws
-            sts = pool.map(_fresh, [(a.kind, a.scan, a.seed0 + 1000, ch, frozen) for ch in range(a.chains)])
+            sts = pool.map(_fresh, [(a.kind, a.scan, a.seed0 + 1000, ch, frozen, a.target) for ch in range(a.chains)])
         while done < stop_at:
             n_seg = min(a.segment, stop_at - done)
             res = pool.map(_seg, [(st, n_seg, 0, a.save_every, a.field_every) for st in sts])
@@ -122,14 +155,13 @@ def main(argv=None):
                     acc[k][ch].append(o["eta" if k == "eta" else k])
             done += n_seg
             z = np.stack([np.concatenate(acc["z"][ch]) for ch in range(a.chains)])
+            last = float("nan")
             if z.shape[1] > (STEP + 1) * 2:
                 crossing, _, cur = mpsrf_crossing(z, a.save_every)
                 last = float(cur[-1])
-            else:
-                last = float("nan")
-            if crossing is not None and not a.no_early_stop:
-                # nested windows: a curve point never changes once computed, so the crossing is final
-                stop_at = min(a.max_iter, max(done, int(max(2 * crossing, crossing + a.min_extra))))
+                if crossing is not None and not a.no_early_stop:
+                    # nested windows: a curve point never changes once computed, so crossings are final
+                    stop_at = max(done, stop_point(z, a.save_every, a, a.chains)[1])
             print(f"{done} iterations, MPSRF {last:.3f}, crossing {crossing}, stop at {stop_at}, "
                   f"{time.time() - t0:.0f} s", flush=True)
             tmp = os.path.join(a.out, "chains.tmp.npz")

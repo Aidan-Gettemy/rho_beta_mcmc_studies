@@ -1,0 +1,28 @@
+#!/bin/bash
+# A.12 round 2.  Everything that uses grid-n32 as its reference waits for it.
+set -euo pipefail
+PART=${PART:-g1mig}
+J=$(sbatch --parsable --partition=$PART cluster/slurm/a12r2_grid-n32.sbatch); echo "grid-n32: $J"
+echo "grid-n64: $(sbatch --parsable --partition=$PART cluster/slurm/a12r2_grid-n64.sbatch)"
+echo "U-sub1-t39: $(sbatch --parsable --partition=$PART --dependency=afterok:$J cluster/slurm/a12r2_U-sub1-t39.sbatch)"
+echo "U-sub16-t39: $(sbatch --parsable --partition=$PART --dependency=afterok:$J cluster/slurm/a12r2_U-sub16-t39.sbatch)"
+echo "P-sub1-t39: $(sbatch --parsable --partition=$PART --dependency=afterok:$J cluster/slurm/a12r2_P-sub1-t39.sbatch)"
+echo "P-sub16-t39: $(sbatch --parsable --partition=$PART --dependency=afterok:$J cluster/slurm/a12r2_P-sub16-t39.sbatch)"
+echo "A-sub1-t39: $(sbatch --parsable --partition=$PART --dependency=afterok:$J cluster/slurm/a12r2_A-sub1-t39.sbatch)"
+echo "A-sub16-t39: $(sbatch --parsable --partition=$PART --dependency=afterok:$J cluster/slurm/a12r2_A-sub16-t39.sbatch)"
+echo "G-one64: $(sbatch --parsable --partition=$PART --dependency=afterok:$J cluster/slurm/a12r2_G-one64.sbatch)"
+echo "U-all: $(sbatch --parsable --partition=$PART --dependency=afterok:$J cluster/slurm/a12r2_U-all.sbatch)"
+echo "U-one: $(sbatch --parsable --partition=$PART --dependency=afterok:$J cluster/slurm/a12r2_U-one.sbatch)"
+echo "U-one64: $(sbatch --parsable --partition=$PART --dependency=afterok:$J cluster/slurm/a12r2_U-one64.sbatch)"
+echo "U-sub1: $(sbatch --parsable --partition=$PART --dependency=afterok:$J cluster/slurm/a12r2_U-sub1.sbatch)"
+echo "U-sub16: $(sbatch --parsable --partition=$PART --dependency=afterok:$J cluster/slurm/a12r2_U-sub16.sbatch)"
+echo "P-all: $(sbatch --parsable --partition=$PART --dependency=afterok:$J cluster/slurm/a12r2_P-all.sbatch)"
+echo "P-one: $(sbatch --parsable --partition=$PART --dependency=afterok:$J cluster/slurm/a12r2_P-one.sbatch)"
+echo "P-one64: $(sbatch --parsable --partition=$PART --dependency=afterok:$J cluster/slurm/a12r2_P-one64.sbatch)"
+echo "P-sub1: $(sbatch --parsable --partition=$PART --dependency=afterok:$J cluster/slurm/a12r2_P-sub1.sbatch)"
+echo "P-sub16: $(sbatch --parsable --partition=$PART --dependency=afterok:$J cluster/slurm/a12r2_P-sub16.sbatch)"
+echo "A-all: $(sbatch --parsable --partition=$PART --dependency=afterok:$J cluster/slurm/a12r2_A-all.sbatch)"
+echo "A-one: $(sbatch --parsable --partition=$PART --dependency=afterok:$J cluster/slurm/a12r2_A-one.sbatch)"
+echo "A-one64: $(sbatch --parsable --partition=$PART --dependency=afterok:$J cluster/slurm/a12r2_A-one64.sbatch)"
+echo "A-sub1: $(sbatch --parsable --partition=$PART --dependency=afterok:$J cluster/slurm/a12r2_A-sub1.sbatch)"
+echo "A-sub16: $(sbatch --parsable --partition=$PART --dependency=afterok:$J cluster/slurm/a12r2_A-sub16.sbatch)"
