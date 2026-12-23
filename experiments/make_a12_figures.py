@@ -171,7 +171,7 @@ def conv_fig(out):
         ax.text(right * 1.08, yi, txt, va="center", fontsize=TICK - 2)
     ax.set_xscale("log")
     ax.set_yticks(y); ax.set_yticklabels([lab[a] for a in order], fontsize=TICK - 1)
-    ax.set_xlabel(r"iterations until MPSRF$<1.2$ ($\times10^3$, log scale); bars: 64 chains, lines: range and median over"
+    ax.set_xlabel(r"iterations until $\hat{R}<1.2$ ($\times10^3$, log scale); bars: 64 chains, lines: range and median over"
                   "\n" r"the 8-chain groups that crossed, [k/8]: number of groups that crossed before the run stopped")
     ax.set_xlim(50, 20000)
     save(fig, out, "a12_cmp_conv")
