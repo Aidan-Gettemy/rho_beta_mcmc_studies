@@ -106,8 +106,12 @@
  ],
  "relerr_median": 0.03877566009759903,
  "window_start": 1623309,
+ "jump_prior": 0.054989563536060534,
+ "jump_posterior": 0.1867260609139232,
+ "posterior_sd_native_median": 0.49676850936561967,
+ "block_size": 1,
  "error_of_mean": 0.5346644561049132,
- "sd_ratio_all": 0.7392272285181337,
- "sd_ratio_interface": 0.708539255480574,
- "mean_diff_over_ref_sd": 0.6333866323696702
+ "sd_ratio_all": 0.7481909035840267,
+ "sd_ratio_interface": 0.7119392654158837,
+ "mean_diff_over_ref_sd": 0.604274010115081
 }

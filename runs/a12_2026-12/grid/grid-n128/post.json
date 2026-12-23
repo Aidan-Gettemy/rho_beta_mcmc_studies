@@ -38,5 +38,9 @@
  "acceptance_groups": [],
  "relerr_median": 0.03859153389930725,
  "window_start": 353625,
+ "jump_prior": 0.008069814764818956,
+ "jump_posterior": 0.04053273845253003,
+ "posterior_sd_native_median": 0.513343004909942,
+ "block_size": null,
  "error_of_mean": 0.4085438524360485
 }
