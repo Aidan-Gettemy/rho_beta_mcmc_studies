@@ -9,10 +9,13 @@
   "sigma_r": null,
   "pilot_iter": 50000,
   "s0": 0.3,
-  "max_iter": 1000000,
+  "max_iter": 2000000,
   "segment": 10000,
   "min_extra": 50000,
   "no_early_stop": false,
+  "target": null,
+  "stop_groups": true,
+  "group_cap": 4.0,
   "save_every": 50,
   "field_every": 1000,
   "seed0": 7,
@@ -21,10 +24,10 @@
  "frozen_s": [
   0.07700252788361667
  ],
- "n_iter": 233774,
+ "n_iter": 453774,
  "crossing_64": 116887.0,
  "stopped_early": true,
- "sec": 684.9837217330933,
+ "sec": 293.79577803611755,
  "data": {
   "n": 32,
   "ell": 0.1,

@@ -1,0 +1,45 @@
+{
+ "settings": {
+  "n": 128,
+  "kind": "global",
+  "scan": "all",
+  "chains": 64,
+  "workers": 64,
+  "eps": 0.0364,
+  "sigma_r": null,
+  "pilot_iter": 20000,
+  "s0": 0.05,
+  "max_iter": 1500000,
+  "segment": 10000,
+  "min_extra": 50000,
+  "no_early_stop": false,
+  "target": null,
+  "stop_groups": true,
+  "group_cap": 4.0,
+  "save_every": 50,
+  "field_every": 1000,
+  "seed0": 7,
+  "out": "runs/a12_2026-12/grid/grid-n128"
+ },
+ "frozen_s": [
+  0.02225828543305397
+ ],
+ "n_iter": 565800,
+ "crossing_64": 141450.0,
+ "stopped_early": true,
+ "sec": 16878.303358078003,
+ "data": {
+  "n": 128,
+  "ell": 0.1,
+  "r": 64,
+  "kle_energy": 0.9657749608096824,
+  "M": 512,
+  "eps": 0.0364,
+  "sigma_r": 0.0016086679271993956,
+  "sigma_p": 0.01904147950127992,
+  "seed": 2026,
+  "data_norm": 11.854439219916314,
+  "relerr_at_truth": 0.0386925652774294,
+  "phi_at_truth": 289.262573650165
+ }
+}
