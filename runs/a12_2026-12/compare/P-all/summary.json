@@ -9,10 +9,13 @@
   "sigma_r": null,
   "pilot_iter": 20000,
   "s0": 0.05,
-  "max_iter": 600000,
+  "max_iter": 2000000,
   "segment": 10000,
   "min_extra": 50000,
   "no_early_stop": false,
+  "target": null,
+  "stop_groups": true,
+  "group_cap": 4.0,
   "save_every": 50,
   "field_every": 1000,
   "seed0": 7,
@@ -21,10 +24,10 @@
  "frozen_s": [
   0.025331556058866035
  ],
- "n_iter": 176528,
- "crossing_64": 88264.0,
+ "n_iter": 306528,
+ "crossing_64": 88290.0,
  "stopped_early": true,
- "sec": 839.1738755702972,
+ "sec": 168.5327136516571,
  "data": {
   "n": 32,
   "ell": 0.1,
@@ -33,10 +36,10 @@
   "M": 512,
   "eps": 0.0364,
   "sigma_r": 0.0016086679271993956,
-  "sigma_p": 0.01892575803070736,
+  "sigma_p": 0.018925758030707396,
   "seed": 2026,
-  "data_norm": 11.782477904468733,
-  "relerr_at_truth": 0.03869229568228216,
-  "phi_at_truth": 289.25854271999043
+  "data_norm": 11.782477904468756,
+  "relerr_at_truth": 0.038692295682282156,
+  "phi_at_truth": 289.2585427199903
  }
 }

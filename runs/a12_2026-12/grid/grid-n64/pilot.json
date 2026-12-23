@@ -9,17 +9,20 @@
   "sigma_r": null,
   "pilot_iter": 20000,
   "s0": 0.05,
-  "max_iter": 600000,
+  "max_iter": 1500000,
   "segment": 10000,
   "min_extra": 50000,
   "no_early_stop": false,
+  "target": null,
+  "stop_groups": true,
+  "group_cap": 4.0,
   "save_every": 50,
   "field_every": 1000,
   "seed0": 7,
   "out": "runs/a12_2026-12/grid/grid-n64"
  },
  "frozen_s": [
-  0.025331556058866035
+  0.022372884675860405
  ],
  "s_final_min": [
   0.020194161398968458
@@ -28,5 +31,5 @@
   0.025331556058866035
  ],
  "acc_second_half": 0.2568390625,
- "sec": 384.3886978626251
+ "sec": 78.72821044921875
 }

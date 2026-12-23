@@ -1,0 +1,35 @@
+{
+ "settings": {
+  "n": 32,
+  "kind": "smooth",
+  "scan": "sub1",
+  "chains": 64,
+  "workers": 64,
+  "eps": 0.0364,
+  "sigma_r": null,
+  "pilot_iter": 50000,
+  "s0": 0.3,
+  "max_iter": 2000000,
+  "segment": 10000,
+  "min_extra": 50000,
+  "no_early_stop": false,
+  "target": 0.39,
+  "stop_groups": true,
+  "group_cap": 4.0,
+  "save_every": 50,
+  "field_every": 1000,
+  "seed0": 7,
+  "out": "runs/a12_2026-12/compare/A-sub1-t39"
+ },
+ "frozen_s": [
+  0.12301550060510635
+ ],
+ "s_final_min": [
+  0.1211649683938107
+ ],
+ "s_final_max": [
+  0.15198933635319617
+ ],
+ "acc_second_half": 0.38970875,
+ "sec": 64.26890778541565
+}

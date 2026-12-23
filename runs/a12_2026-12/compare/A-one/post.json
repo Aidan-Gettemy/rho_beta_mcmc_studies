@@ -107,7 +107,7 @@
  "relerr_median": 0.038954831659793854,
  "window_start": 910737,
  "error_of_mean": 0.7221728236920317,
- "sd_ratio_all": 0.7166619100667069,
- "sd_ratio_interface": 0.7076608677391265,
- "mean_diff_over_ref_sd": 1.175450734489076
+ "sd_ratio_all": 0.7238909574072432,
+ "sd_ratio_interface": 0.7094794529094736,
+ "mean_diff_over_ref_sd": 1.1596569771104877
 }

@@ -13,6 +13,9 @@
   "segment": 10000,
   "min_extra": 50000,
   "no_early_stop": false,
+  "target": null,
+  "stop_groups": true,
+  "group_cap": 4.0,
   "save_every": 50,
   "field_every": 1000,
   "seed0": 7,
@@ -24,7 +27,7 @@
  "n_iter": 1214316,
  "crossing_64": 607158.0,
  "stopped_early": true,
- "sec": 7142.537546873093,
+ "sec": 49.71504235267639,
  "data": {
   "n": 32,
   "ell": 0.1,

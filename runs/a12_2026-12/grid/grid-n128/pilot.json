@@ -1,0 +1,35 @@
+{
+ "settings": {
+  "n": 128,
+  "kind": "global",
+  "scan": "all",
+  "chains": 64,
+  "workers": 64,
+  "eps": 0.0364,
+  "sigma_r": null,
+  "pilot_iter": 20000,
+  "s0": 0.05,
+  "max_iter": 1500000,
+  "segment": 10000,
+  "min_extra": 50000,
+  "no_early_stop": false,
+  "target": null,
+  "stop_groups": true,
+  "group_cap": 4.0,
+  "save_every": 50,
+  "field_every": 1000,
+  "seed0": 7,
+  "out": "runs/a12_2026-12/grid/grid-n128"
+ },
+ "frozen_s": [
+  0.02225828543305397
+ ],
+ "s_final_min": [
+  0.0160986618295348
+ ],
+ "s_final_max": [
+  0.03177590392024156
+ ],
+ "acc_second_half": 0.2566984375,
+ "sec": 579.9690699577332
+}
