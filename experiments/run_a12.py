@@ -154,7 +154,9 @@ def main(argv=None):
             sts = [r[1] for r in res]
             for ch, (o, _) in enumerate(res):
                 for k in acc:
-                    acc[k][ch].append(o["eta" if k == "eta" else k])
+                    x = o["eta" if k == "eta" else k]
+                    if x.size:              # a short last segment can hold no saved sample or field: its empty
+                        acc[k][ch].append(x)  # array is 1-D and would break the concatenation
             done += n_seg
             z = np.stack([np.concatenate(acc["z"][ch]) for ch in range(a.chains)])
             last = float("nan")
