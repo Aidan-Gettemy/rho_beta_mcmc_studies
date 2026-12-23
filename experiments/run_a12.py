@@ -115,8 +115,10 @@ def main(argv=None):
             f = np.load(os.path.join(a.out, "chains.npz"))
             for k in acc:
                 if k in f.files:
-                    for ch in range(a.chains):
-                        acc[k][ch].append(f[k][ch])
+                    arr = f[k]              # read once: each f[k] re-reads the whole array, and a per-chain
+                    for ch in range(a.chains):  # f[k][ch] would keep one full copy alive per chain (64x memory)
+                        acc[k][ch].append(arr[ch])
+                    del arr
             z = np.stack([np.concatenate(acc["z"][ch]) for ch in range(a.chains)])
             if not a.no_early_stop:
                 c64, st_new = stop_point(z, a.save_every, a, a.chains)
@@ -152,7 +154,9 @@ def main(argv=None):
             sts = [r[1] for r in res]
             for ch, (o, _) in enumerate(res):
                 for k in acc:
-                    acc[k][ch].append(o["eta" if k == "eta" else k])
+                    x = o["eta" if k == "eta" else k]
+                    if x.size:              # a short last segment can hold no saved sample or field: its empty
+                        acc[k][ch].append(x)  # array is 1-D and would break the concatenation
             done += n_seg
             z = np.stack([np.concatenate(acc["z"][ch]) for ch in range(a.chains)])
             last = float("nan")
