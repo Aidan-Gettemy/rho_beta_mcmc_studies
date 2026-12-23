@@ -1,0 +1,42 @@
+{
+ "settings": {
+  "n": 32,
+  "kind": "proj",
+  "scan": "coord",
+  "chains": 64,
+  "workers": 64,
+  "eps": 0.0364,
+  "sigma_r": null,
+  "pilot_iter": 50000,
+  "s0": 0.3,
+  "max_iter": 4000000,
+  "segment": 10000,
+  "min_extra": 50000,
+  "no_early_stop": false,
+  "save_every": 50,
+  "field_every": 1000,
+  "seed0": 7,
+  "out": "runs/a12_2026-12/compare/P-one"
+ },
+ "frozen_s": [
+  0.336
+ ],
+ "n_iter": 2164412,
+ "crossing_64": 1082206.0,
+ "stopped_early": true,
+ "sec": 5770.63077712059,
+ "data": {
+  "n": 32,
+  "ell": 0.1,
+  "r": 64,
+  "kle_energy": 0.9657749608096824,
+  "M": 512,
+  "eps": 0.0364,
+  "sigma_r": 0.0016086679271993956,
+  "sigma_p": 0.018925758030707396,
+  "seed": 2026,
+  "data_norm": 11.782477904468756,
+  "relerr_at_truth": 0.038692295682282156,
+  "phi_at_truth": 289.2585427199903
+ }
+}
